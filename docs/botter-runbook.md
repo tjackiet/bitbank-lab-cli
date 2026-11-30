@@ -88,7 +88,8 @@ bitbank paper pnl                              # margin 欄に信用の実現・
 
 paper の信用は追証（毎日 JST 15 時）・強制決済・利息（JST 0 時）を公表ルールどおりに再現するが、判定は 1 分足の不利な
 極値で行うので本番より厳しめに出る。前回の信用の走査から 24 時間を超えて空いた区間は 4 時間足で判定し、`warnings` と
-`margin.approximate: true` で申告する（bot を止めていた後の最初の tick は近似になる）。本番の信用の発注はこの CLI では未対応（計画中）。
+`margin.approximate: true` で申告する（bot を止めていた後の最初の tick は近似になる）。本番の信用の発注は、段階 3 で
+`trade create-margin-order` のドライランを確かめてから、段階 4 で行う（下の段階 3「信用の注文」）。
 
 詳細は [README Paper セクション](../README.md#paperペーパートレード--仮想資金) を参照。
 
@@ -164,8 +165,8 @@ bitbank trade create-order --pair=btc_jpy --side=buy --type=limit --price=900000
    bitbank order --pair=btc_jpy --order-id=123456789   # 応答の order_id に置き換える
    bitbank margin-positions --pair=btc_jpy
    ```
-   指値が現在値から離れすぎていると `70021`（乖離率の超過）で断られることがある。実機で確かめたのは買い指値だけで、
-   現在値より大きく上の買い指値が断られた（売り指値は未確認）。出たら現在値に近い価格で出し直す
+   指値が現在値から離れすぎていると `70021`（乖離率の超過）で断られることがある。実機では、すぐ約定してしまう側に
+   大きく離れた指値（買いなら現在値より大きく上、売りなら大きく下）が断られた。出たら現在値に近い価格で出し直す
 
 | 操作 | `--side` | `--position-side` |
 |---|---|---|
