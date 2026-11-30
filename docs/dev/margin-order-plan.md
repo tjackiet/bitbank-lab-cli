@@ -4,7 +4,7 @@
 > スコープ・設計判断・実装ステップ・検証手順をまとめる。
 > 進捗チェックリストは [`phases.md`](phases.md) の Phase 7、
 > 設計判断の確定版は ADR-009（本書は計画であって ADR ではない）。
-> **2026-11-30: Step 0〜5 を実装済み。Step 6（実機確認 #M-1〜#M-5）が残る。**
+> **2026-11-30: Step 0〜5 を実装済み。Step 6 の実機確認は #M-1〜#M-4 を済ませた（#M-5 は未審査の口座が無く未確認）。**
 
 ---
 
@@ -286,7 +286,7 @@ cli/
 - `README.md` Trade 表に 1 行（例: `trade create-margin-order --pair=btc_jpy --side=buy --position-side=long --type=limit --price=9000000 --amount=0.001`）
 - `docs/botter-runbook.md`: 段階 3 / 4 に信用の手順（`margin-status` で
   `available_balances` を見る → dry-run で操作ラベルを確認 → 本番。返済後は
-  `margin-positions` で `locked_amount` / 建玉消滅を確認）
+  `margin-positions` で `locked_amount` と、`open_amount` が 0 に戻ることを確認）
 - `CHANGELOG.md`
 
 ### Step 6: 実機確認（メンテナ、信用審査済みアカウントで）
@@ -299,10 +299,20 @@ cli/
 phases.md の慣例に合わせ、番号付きで記録する:
 
 - **#M-1** ロング新規建て（limit, 最小数量）→ `margin-positions` に建玉が出る
-- **#M-2** ロング返済（sell × long）→ 約定前は `locked_amount`、約定後に建玉が消える
+  **→ 確認済み（2026-11-30）。** btc_jpy 0.0001 の指値（現在値のすぐ上）で建ち、`open_amount: 0.0001`・
+  `locked_amount: 0` の行が出た。API は `locked_amount` を返す（必須として読んで問題ない）。
+  建玉の無い向きも `open_amount: 0` の行で返る。現在値から約 56% 離れた指値は `70021`（指値の乖離率超過）で断られた
+- **#M-2** ロング返済（sell × long）→ 約定前は `locked_amount`、約定後に `open_amount` が 0 に戻る
+  **→ 確認済み（2026-11-30）。** 約定しない返済の指値（現在値の約 3% 上）で `locked_amount: 0.0001`。
+  #M-4 で取り消した後、成行で返済して `open_amount: 0`。送った直後の応答は成行でも `UNFILLED` だった
 - **#M-3** ショート新規建て → 返済（#M-1/#M-2 の対称）
+  **→ 確認済み（2026-11-30）。** 成行で建てて成行で返済。`trade-history` の 4 件すべてに `position_side`、
+  返済の 2 件に `profit_loss`。新規建ての手数料は返済時に `fee_amount_quote` へまとめて精算される
 - **#M-4** 信用注文を `trade cancel-order` で取り消せる（追加実装不要の確認）
+  **→ 確認済み（2026-11-30）。** `CANCELED_UNFILLED` になり、`locked_amount` が 0 に戻った。
+  ただし CLI が取消の応答から `position_side` を落としていたので、残すように直した
 - **#M-5** 未審査アカウントで 50058 が `GENERAL` + 案内メッセージになる
+  **→ 未確認。** 信用取引を申し込んでいない口座が手元に無いため
 - ~~**#M-6**~~ **確認済み（2026-09-15）**: 建玉なしの返済方向は 50062 で拒否される。
   逆方向の新規建てにはならない（§2「実機確認済み」）。#M-4 は注文が通らなかったため
   未確認のまま。#M-1 で建てた注文で確認する
@@ -328,8 +338,9 @@ phases.md の慣例に合わせ、番号付きで記録する:
   任意のまま。3.4 の例外（close 時の private GET）も不要
 - ~~`pairs` API に信用対応ペアのフラグがあるか未確認~~ → **無いことを実機確認済み**
   （§2「実機確認済み」）。非対応ペアは API の 40167 に任せる
-- 信用の `amount` 単位・桁数が現物 `/spot/pairs` の `unit_amount` /
-  `amount_digits` と同じかは docs に記載がない。#M-1 で確認
+- ~~信用の `amount` 単位・桁数が現物 `/spot/pairs` の `unit_amount` /
+  `amount_digits` と同じかは docs に記載がない。#M-1 で確認~~ → btc_jpy の現物の最小数量 0.0001 で
+  新規建て・返済とも通った（#M-1〜#M-3、2026-11-30）
 - `trade-log` は `params` を丸ごと記録するので `positionSide` は自動で残るが、
   監査で「信用か現物か」を一目で判別できるよう `command` 名で分かれる
   （3.1 で B を採る副次的な利点）

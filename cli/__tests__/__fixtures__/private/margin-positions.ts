@@ -9,7 +9,9 @@
 //   数値は API が返す「文字列」のまま（CLI 側 numStr が number へ変換する）。
 //   occurred_at / due_date_at のみ Unix ms の number。
 //   locked_amount は未約定の返済注文が予約している数量（公式 rest-api.md「Get margin positions」）。
-//   ペアの違う建玉を 2 件入れ、--pair の CLI 側の絞り込みを検査できるようにする（API はパラメータを取らない）。
+//   建玉が無い向きも open_amount 0 の行で返る（信用対応ペア × long / short。docs/dev/tax-evidence/FIELDS.md §5、
+//   Phase 7 #M-1 の実機確認）ので、btc_jpy の short に 0 の行を置く。eth_jpy の行は --pair の CLI 側の絞り込みの検査用。
+//   losscut_threshold は比率（実機は "0.5"）で、百分率ではない。
 
 export const marginPositionsFixture = {
   notice: {
@@ -31,6 +33,16 @@ export const marginPositionsFixture = {
       unrealized_interest_amount: "1.2",
     },
     {
+      pair: "btc_jpy",
+      position_side: "short",
+      open_amount: "0.0000",
+      locked_amount: "0.0000",
+      product: "0.0000",
+      average_price: "0",
+      unrealized_fee_amount: "0.0000",
+      unrealized_interest_amount: "0.0000",
+    },
+    {
       pair: "eth_jpy",
       position_side: "short",
       open_amount: "0.5",
@@ -41,5 +53,5 @@ export const marginPositionsFixture = {
       unrealized_interest_amount: "3.4",
     },
   ],
-  losscut_threshold: { individual: "80", company: "60" },
+  losscut_threshold: { individual: "0.5", company: "0.5" },
 };

@@ -69,14 +69,18 @@ export const tradeSchemas: Record<string, SchemaDef> = {
   "cancel-order": {
     category: "trade",
     params: { pair, "order-id": p("string", "Order ID to cancel"), execute, confirm },
-    output: { type: "object", properties: { order_id: n, pair: s, side: s, type: s, status: s } },
+    // position_side は信用の注文を取り消したときだけ付く
+    output: {
+      type: "object",
+      properties: { order_id: n, pair: s, side: s, type: s, status: s, position_side: s },
+    },
   },
   "cancel-orders": {
     category: "trade",
     params: { pair, "order-ids": p("string", "Comma-separated order IDs"), execute, confirm },
     output: {
       type: "array",
-      items: { type: "object", properties: { order_id: n, pair: s, status: s } },
+      items: { type: "object", properties: { order_id: n, pair: s, status: s, position_side: s } },
     },
   },
 };

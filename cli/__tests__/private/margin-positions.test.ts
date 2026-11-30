@@ -20,7 +20,11 @@ describe("marginPositions", () => {
     );
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.positions).toHaveLength(1);
+      // 建玉が無い short も open_amount 0 の行で返る（API の形をそのまま通す）
+      expect(result.data.positions.map((p) => [p.position_side, p.open_amount])).toEqual([
+        ["long", 0.01],
+        ["short", 0],
+      ]);
       const pos = result.data.positions[0];
       expect(pos.pair).toBe("btc_jpy");
       expect(pos.position_side).toBe("long");
@@ -40,7 +44,7 @@ describe("marginPositions", () => {
         due_date_at: 1700600000000,
       });
       expect(result.data.payables.amount).toBe(0);
-      expect(result.data.losscut_threshold).toEqual({ individual: 80, company: 60 });
+      expect(result.data.losscut_threshold).toEqual({ individual: 0.5, company: 0.5 });
     }
   });
 
@@ -67,8 +71,9 @@ describe("marginPositions", () => {
       },
     );
     expect(result.success).toBe(true);
-    if (result.success)
-      expect(result.data.positions.map((p) => p.pair)).toEqual(["btc_jpy", "eth_jpy"]);
+    if (result.success) {
+      expect(result.data.positions.map((p) => p.pair)).toEqual(["btc_jpy", "btc_jpy", "eth_jpy"]);
+    }
   });
 
   it("filters --pair on the CLI side and sends no query (the API takes no parameters)", async () => {
@@ -104,7 +109,7 @@ describe("marginPositions", () => {
     );
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.positions).toHaveLength(1);
+      expect(result.data.positions).toHaveLength(2);
       expect(result.meta?.rateLimit).toBeDefined();
     }
   });

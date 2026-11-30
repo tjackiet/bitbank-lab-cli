@@ -20,7 +20,10 @@
   （human 表示と `--machine`）に操作ラベル（例: `operation: { label: "ロング返済（sell × long）", intent: "close" }`）を載せ、
   任意の `--intent=open|close` が食い違えば PARAM で止める（API には送らない）。信用の手数料・利息は見積りを出さず、
   dry-run に note で明示する。`--execute` で実際に送ったときの出力は API の注文レスポンス（`side` / `position_side` を含む）
-  のままで、操作ラベルと note は付かない。`take_profit` / `stop_loss` / `losscut` は受け付けない。実機での確認（#M-1〜#M-5）は未了
+  のままで、操作ラベルと note は付かない。`take_profit` / `stop_loss` / `losscut` は受け付けない。実機では新規建て・返済の予約・取消・返済をロング / ショートとも
+  確認した（#M-1〜#M-4。未審査口座の 50058 を見る #M-5 は未確認）
+- エラーコード `70021`（指値注文の価格が乖離率の上限を超えている）を登録した。これまでは `API error: 70021` としか
+  出なかった。終了コードは従来どおり 1（GENERAL）
 
 ### Changed
 
@@ -29,6 +32,8 @@
   （公式仕様ではこのエンドポイントはパラメータを取らない）
 - `bitbank trade create-order` に `--position-side` を付けたときのエラー（PARAM）に、`trade create-margin-order` への
   案内を添えた
+- `bitbank trade cancel-order` / `trade cancel-orders` の応答に `position_side` を残すようにした（信用の注文を取り消した
+  ときだけ付く。これまでは CLI が落としていた）
 
 ## [0.6.0] - 2026-11-25
 
