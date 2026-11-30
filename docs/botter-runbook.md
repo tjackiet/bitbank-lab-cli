@@ -164,7 +164,8 @@ bitbank trade create-order --pair=btc_jpy --side=buy --type=limit --price=900000
    bitbank order --pair=btc_jpy --order-id=123456789   # 応答の order_id に置き換える
    bitbank margin-positions --pair=btc_jpy
    ```
-   指値が現在値から離れすぎていると `70021`（乖離率の超過）で断られる。現在値に近い価格で出し直す
+   すぐ約定してしまう側に現在値から離れすぎた指値（買いなら現在値より大きく上）は `70021`（乖離率の超過）で断られる。
+   現在値に近い価格で出し直す
 
 | 操作 | `--side` | `--position-side` |
 |---|---|---|
