@@ -90,6 +90,15 @@ describe("dry-run (default)", () => {
     printDryRunBox(r.data as DryRunData);
     cap.restore();
     const out = cap.read();
+    // 欠けていると indexOf が -1 になり順序の比較だけでは通ってしまうので、先に存在を確かめる
+    for (const line of [
+      "操作: ロング返済（sell × long）",
+      "リクエスト内容:",
+      "※ 信用の手数料",
+      "実行するには",
+    ]) {
+      expect(out).toContain(line);
+    }
     expect(out.indexOf("操作: ロング返済（sell × long）")).toBeLessThan(
       out.indexOf("リクエスト内容:"),
     );

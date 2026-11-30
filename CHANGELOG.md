@@ -16,10 +16,11 @@
 
 - `bitbank trade create-margin-order` を追加（信用取引の新規建て・返済。Phase 7、[ADR-009](docs/adr/009-margin-order-separate-command.md)）。
   現物と同じく dry-run が既定で、実際に送るには `--execute` と現物とは別のフレーズ `--confirm=I-UNDERSTAND-CREATE-MARGIN-ORDER`
-  が要る。`--position-side`（`long` / `short`）は必須で、新規建てか返済かは `side × position_side` で決まる。dry-run と
-  `--machine` の出力に操作ラベル（例: `operation: { label: "ロング返済（sell × long）", intent: "close" }`）を載せ、
-  任意の `--intent=open|close` が食い違えば PARAM で止める（API には送らない）。信用の手数料・利息は見積りを出さず
-  note で明示する。`take_profit` / `stop_loss` / `losscut` は受け付けない。実機での確認（#M-1〜#M-5）は未了
+  が要る。`--position-side`（`long` / `short`）は必須で、新規建てか返済かは `side × position_side` で決まる。dry-run の出力
+  （human 表示と `--machine`）に操作ラベル（例: `operation: { label: "ロング返済（sell × long）", intent: "close" }`）を載せ、
+  任意の `--intent=open|close` が食い違えば PARAM で止める（API には送らない）。信用の手数料・利息は見積りを出さず、
+  dry-run に note で明示する。`--execute` で実際に送ったときの出力は API の注文レスポンス（`side` / `position_side` を含む）
+  のままで、操作ラベルと note は付かない。`take_profit` / `stop_loss` / `losscut` は受け付けない。実機での確認（#M-1〜#M-5）は未了
 
 ### Changed
 

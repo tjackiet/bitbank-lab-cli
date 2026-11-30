@@ -63,5 +63,6 @@ export async function marginPositions(
   const parsed = parseResponse(result, ResponseSchema);
   if (!parsed.success || normalizedPair === undefined) return parsed;
   const positions = parsed.data.positions.filter((p) => p.pair === normalizedPair);
-  return { success: true, data: { ...parsed.data, positions } };
+  // parseResponse が引き継いだ partial / meta（rateLimit 等）は残し、positions だけを差し替える
+  return { ...parsed, data: { ...parsed.data, positions } };
 }

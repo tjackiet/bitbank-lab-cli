@@ -89,6 +89,26 @@ describe("marginPositions", () => {
     expect(new URL(urls[0]).search).toBe("");
   });
 
+  it("keeps the result meta (rateLimit) when filtering --pair", async () => {
+    const fetch: typeof globalThis.fetch = async () =>
+      new Response(JSON.stringify({ success: 1, data: MOCK }), {
+        headers: {
+          "X-RateLimit-Remaining": "5",
+          "X-RateLimit-Limit": "10",
+          "X-RateLimit-Reset": "1",
+        },
+      });
+    const result = await marginPositions(
+      { pair: "btc_jpy" },
+      { fetch, retries: 0, credentials: TEST_CREDS, nonce: "1" },
+    );
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.positions).toHaveLength(1);
+      expect(result.meta?.rateLimit).toBeDefined();
+    }
+  });
+
   it("rejects an invalid --pair before calling the API", async () => {
     const { fetch, urls } = mockFetchDataCapture(MOCK);
     const result = await marginPositions(
