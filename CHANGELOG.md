@@ -12,6 +12,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `portfolio` skill が、信用の口座があれば `margin-status` / `margin-positions` も取り、追証・不足金・保証金率・
+  信用の評価損益（合計）・新規建て可能額・建玉を現物とは別枠で示すようにした。保証金や信用の評価損益は
+  総評価額に足さない。信用の口座の情報が取れなくても現物の報告は続ける
+- `recipe-pre-trade-check` が、信用で建てる場合に追証・不足金・新規建て可能額・信用対応ペアかを確かめ、
+  総合判断（NO-GO の条件）に使うようにした。発注は `trade create-margin-order` の dry-run と承認の後にだけ行う旨も添えた
+
 ## [0.7.0] - 2026-11-30
 
 ### Added
