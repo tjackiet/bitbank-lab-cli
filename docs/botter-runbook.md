@@ -157,7 +157,8 @@ bitbank trade create-order --pair=btc_jpy --side=buy --type=limit --price=900000
    信用の手数料・利息は現物と別体系なので、ドライランは見積りを出さない
 3. **本番のあとは `margin-positions` で約定を確かめる。** 送った直後の応答は、成行でも `status: "UNFILLED"` の
    ことがある（約定はその直後）。建玉が無い向きも `open_amount: 0` の行で返るので、返済できたかは
-   行が消えるかではなく `open_amount` が 0 に戻るかで見る
+   行が消えるかではなく、返済前後の `open_amount` の差が返済数量と合うかで見る（全量返済なら 0 に戻る）。
+   `trade-history` の、その注文の約定数量でも確かめられる
    ```bash
    bitbank margin-positions --pair=btc_jpy
    bitbank trade-history --pair=btc_jpy --count=4   # position_side と、返済なら profit_loss が付く
