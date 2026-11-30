@@ -12,6 +12,23 @@
 
 ## [Unreleased]
 
+### Added
+
+- `bitbank trade create-margin-order` を追加（信用取引の新規建て・返済。Phase 7、[ADR-009](docs/adr/009-margin-order-separate-command.md)）。
+  現物と同じく dry-run が既定で、実際に送るには `--execute` と現物とは別のフレーズ `--confirm=I-UNDERSTAND-CREATE-MARGIN-ORDER`
+  が要る。`--position-side`（`long` / `short`）は必須で、新規建てか返済かは `side × position_side` で決まる。dry-run と
+  `--machine` の出力に操作ラベル（例: `operation: { label: "ロング返済（sell × long）", intent: "close" }`）を載せ、
+  任意の `--intent=open|close` が食い違えば PARAM で止める（API には送らない）。信用の手数料・利息は見積りを出さず
+  note で明示する。`take_profit` / `stop_loss` / `losscut` は受け付けない。実機での確認（#M-1〜#M-5）は未了
+
+### Changed
+
+- `bitbank margin-positions` が建玉ごとの `locked_amount`（未約定の返済注文が予約している数量）を返すようにした。
+  返済可能数量は `open_amount − locked_amount`。`--pair` は API に送らず CLI 側で `positions` を絞り込む
+  （公式仕様ではこのエンドポイントはパラメータを取らない）
+- `bitbank trade create-order` に `--position-side` を付けたときのエラー（PARAM）に、`trade create-margin-order` への
+  案内を添えた
+
 ## [0.6.0] - 2026-11-25
 
 ### Added

@@ -201,10 +201,10 @@
 
 ---
 
-## Phase 7: 信用取引の新規建て・返済注文（計画）
+## Phase 7: 信用取引の新規建て・返済注文（実装済み・実機確認待ち）
 
 **リスクレベル:** 資金操作（損失が証拠金を超え得る）
-**成果物:** `cli/commands/trade/create-margin-order.ts`、共通化した `order-body.ts`、`cli/margin-operation.ts`（Phase 8 と共有・作成済み）、ADR-009
+**成果物:** `cli/commands/trade/create-margin-order.ts`、共通化した `cli/order-body.ts`、`cli/margin-operation.ts`（Phase 8 と共有・作成済み）、ADR-009
 **計画書:** [`margin-order-plan.md`](margin-order-plan.md)（スコープ・設計判断・実機確認項目はそちらが単一ソース）
 **ドッグフーディング基準:** 「返済のつもりで新規建て」が構造的に起こらないこと（API 側は #M-6 で 50062 拒否を確認済み。CLI 側は dry-run の操作ラベルと `--intent` クロスチェックで承認前に可視化する）
 
@@ -216,23 +216,26 @@
 ### 実装
 
 - [x] エラーコード登録（40164 / 40167 / 50058〜50062 / 50081〜50084 / 60019）＋ `error-catalog.json` 再生成
-- [ ] `margin-positions` の前提修正（`locked_amount` を露出、`--pair` を CLI 側フィルタに）
-- [ ] `create-order.ts` から `order-body.ts` を切り出し（既存テスト無変更で green）
+- [x] `margin-positions` の前提修正（`locked_amount` を露出、`--pair` を CLI 側フィルタに）
+- [x] `create-order.ts` から `cli/order-body.ts` を切り出し（既存テスト無変更で green。`cli/commands/trade/` 直下は
+  chaos x02 / x06 / x10b がコマンドとして検査するので、共有部は `cli/` 直下に置く）
 - [x] `cli/margin-operation.ts`（side × position_side → ラベル / intent。Phase 8 Step 2 で作成済み）
-- [ ] `create-order` が `--position-side` を `PARAM` で拒否する
-- [ ] `trade create-margin-order`（`--position-side` 必須・`take_profit`/`stop_loss`/`losscut` 拒否・dry-run に操作ラベル・手数料見積りなし）
-- [ ] `CONFIRM_PHRASES` に `I-UNDERSTAND-CREATE-MARGIN-ORDER`、`x10` の件数を 6 に更新
-- [ ] `defs-trade.ts` / `trade-handlers.ts` 登録、`tool-catalog.json` 再生成
+- [x] `create-order` が `--position-side` を `PARAM` で拒否する（未知 flag のエラーに `create-margin-order` への案内を添える。
+  paper と同じく `cli/unknown-flags.ts` の `misplacedFlagHints`）
+- [x] `trade create-margin-order`（`--position-side` 必須・`take_profit`/`stop_loss`/`losscut` 拒否・dry-run に操作ラベル・手数料見積りなし）
+- [x] `CONFIRM_PHRASES` に `I-UNDERSTAND-CREATE-MARGIN-ORDER`、`x10` の件数を 6 に更新（フレーズが全コマンドで別であることも検査）
+- [x] `defs-trade.ts` / `trade-handlers.ts` 登録、`tool-catalog.json` 再生成（入金確認の 2 本は `defs-trade-deposit.ts` に分離）
 
 ### テスト
 
-- [ ] `--execute` なし / `--execute` 単独 / フレーズ不一致 / 現物フレーズ流用で fetch が呼ばれない
-- [ ] 4 組合せ（buy×long / sell×long / sell×short / buy×short）のラベルと `--intent` 不一致の拒否
-- [ ] body に `position_side` が入り、レスポンスの `position_side` をパースする
+- [x] `--execute` なし / `--execute` 単独 / フレーズ不一致 / 現物フレーズ流用で fetch が呼ばれない
+- [x] 4 組合せ（buy×long / sell×long / sell×short / buy×short）のラベルと `--intent` 不一致の拒否
+- [x] body に `position_side` が入り、レスポンスの `position_side` をパースする
+- [x] 監査ログ（`trade-log`）に `params.positionSide` が残る（`cli/__tests__/trade/create-margin-order.test.ts`）
 
 ### ドキュメント
 
-- [ ] `trading-safety.md` フレーズ表 / `commands.md` / README Trade 表 / `botter-runbook.md` / CHANGELOG
+- [x] `trading-safety.md` フレーズ表 / `commands.md` / README Trade 表 / `botter-runbook.md` / CHANGELOG
 
 ### 実機確認（信用審査済みアカウント）
 

@@ -3,7 +3,8 @@
 > Phase 7 の計画書。`trade` カテゴリに信用（margin）注文を追加するための
 > スコープ・設計判断・実装ステップ・検証手順をまとめる。
 > 進捗チェックリストは [`phases.md`](phases.md) の Phase 7、
-> 設計判断の確定版は着手時に ADR-009 として起票する（本書は計画であって ADR ではない）。
+> 設計判断の確定版は ADR-009（本書は計画であって ADR ではない）。
+> **2026-11-30: Step 0〜5 を実装済み。Step 6（実機確認 #M-1〜#M-5）が残る。**
 
 ---
 
@@ -188,10 +189,17 @@ dry-run に「信用の手数料・金利は見積りに含まない。`margin-s
 cli/commands/trade/
   create-order.ts          # 現物。position-side を受けたら PARAM
   create-margin-order.ts   # 信用。position-side 必須・intent クロスチェック
-  order-body.ts            # 共通: 入力 Zod ベース + body 組立 + type 別 refine
 cli/
+  order-body.ts            # 共通: 入力 Zod ベース + body 組立 + type 別 refine
   margin-operation.ts      # side × position_side → ラベル/intent の純関数（paper と共有）
 ```
+
+> **実装時の変更（2026-11-30）:** `order-body.ts` は当初 `cli/commands/trade/` に置く計画だったが、
+> chaos x02 / x06 / x10b がその直下のファイルをすべて trade コマンドとして検査する（`.execute` の参照・
+> `refineExecuteConfirm()` の呼び出し・`Promise<Result<` の戻り値）。共有部をそこに置くと規約に反するので、
+> `cli/fees.ts` と同じく `cli/` 直下に置いた。また現物の `create-order` の `--position-side` 拒否は、オプションに
+> 登録して中で拒否するのではなく、paper と同じく未知 flag のエラーに案内を添える形にした（`cli/unknown-flags.ts`。
+> 登録すると補完・help・カタログに使えない flag が載るため。`.claude/rules/commands.md`）
 
 `margin-operation.ts` は paper の信用（Phase 8）と共有するため、`cli/commands/trade/` ではなく
 `cli/` 直下に置く。Phase 8 Step 2 で作成済み（`marginOperation` / `checkMarginIntent`。

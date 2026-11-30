@@ -130,12 +130,47 @@ bitbank trade create-order --pair=btc_jpy --side=buy --type=limit --price=900000
 ボディ（pair / side / type / price / amount）が意図どおりかを 1 行ずつ確認する。
 末尾の行に、本番実行に必要な `--execute` と `--confirm=<phrase>` が付いた完成形コマンドが出る。
 
+### 信用の注文（`trade create-margin-order`）
+
+信用の新規建て・返済は現物とは別のコマンドで、承認フレーズも別（[ADR-009](adr/009-margin-order-separate-command.md)）。
+新規建てか返済かは `--side` と `--position-side` の組合せで決まり、ドライランの先頭にその**操作ラベル**が出る。
+
+1. **事前に `margin-status` で対象ペアと新規建て可能額を見る。** ドライランは private を叩かないので、
+   信用対応ペアかどうか・建てられる額は確かめない（非対応ペアは本番で API が 40167 を返す）
+   ```bash
+   bitbank margin-status            # available_balances に載るペアだけが対象。long / short が新規建て可能額
+   bitbank margin-positions --pair=btc_jpy   # 返済なら open_amount − locked_amount が返済可能数量
+   ```
+2. **ドライランで操作ラベルを確かめる。** `--intent=open|close` を付けると、意図と向きが食い違ったときに
+   PARAM で止まる（API には送らない、承認前のクロスチェック）
+   ```bash
+   bitbank trade create-margin-order --pair=btc_jpy --side=sell --position-side=long \
+     --type=limit --price=15000000 --amount=0.001 --intent=close
+   ```
+   ```text
+   🔍 DRY RUN（実際のAPIは叩きません）
+
+   操作: ロング返済（sell × long）
+   ...
+   ※ 信用の手数料・利息は見積りに含みません。margin-status / margin-positions で確認してください
+   ```
+   信用の手数料・利息は現物と別体系なので、ドライランは見積りを出さない
+
+| 操作 | `--side` | `--position-side` |
+|---|---|---|
+| ロング新規建て | `buy` | `long` |
+| ロング返済 | `sell` | `long` |
+| ショート新規建て | `sell` | `short` |
+| ショート返済 | `buy` | `short` |
+
 > [!TIP]
 > ✅ **段階 4 へ進む条件**
 > - dry-run のボディが意図と**完全一致**している（ペア・売買方向・種別・価格・数量）
 > - 末尾に表示された confirm フレーズを把握した
->   （`trade create-order` なら `I-UNDERSTAND-CREATE-ORDER`。一覧は
+>   （`trade create-order` なら `I-UNDERSTAND-CREATE-ORDER`、信用の `trade create-margin-order` なら
+>   `I-UNDERSTAND-CREATE-MARGIN-ORDER`。一覧は
 >   [`.claude/rules/trading-safety.md`](../.claude/rules/trading-safety.md) 参照）
+> - 信用なら、操作ラベル（新規建て / 返済）が意図どおりで、`margin-status` で対象ペアと新規建て可能額を確認した
 > - 最初は最小ロットで始める前提でいる
 
 ---
@@ -160,8 +195,8 @@ bitbank trade create-order \
 | あり | 不一致 | error（API を叩かない） |
 | あり | 一致 | 実 POST |
 
-フレーズは `trade create-order` / `cancel-order` / `cancel-orders` / `confirm-deposits` /
-`confirm-deposits-all` でそれぞれ異なる。単一ソースは
+フレーズは `trade create-order` / `create-margin-order` / `cancel-order` / `cancel-orders` /
+`confirm-deposits` / `confirm-deposits-all` でそれぞれ異なる（現物のフレーズで信用の注文は通らない）。単一ソースは
 [`.claude/rules/trading-safety.md`](../.claude/rules/trading-safety.md) の「`--confirm` フラグ」表。
 
 > [!WARNING]
@@ -187,6 +222,7 @@ bitbank trade create-order \
 > [!TIP]
 > ✅ **本番を回し続ける条件（実行ごと）**
 > - 1 回 POST するごとに `active-orders` / `trade-history` / `assets` で結果を確認する
+>   （信用なら `margin-positions` で建玉と `locked_amount`、`margin-status` で保証金率も）
 > - タイムアウト・5xx が出たら、再送せずまず実状態を確認する（上記警告）
 > - ロットは段階的にしか上げない。想定外の挙動が出たら段階 2〜3 に戻る
 
