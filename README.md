@@ -250,7 +250,7 @@ profile を 1 つも登録していない環境では、従来通り `BITBANK_AP
 | `withdrawal-accounts` | 出金先一覧 | `withdrawal-accounts --asset=btc` |
 | `withdrawal-history` | 出金履歴 | `withdrawal-history --asset=btc` |
 | `margin-status` | 証拠金ステータス | `margin-status` |
-| `margin-positions` | 信用の建玉（`locked_amount` 付き。返済可能数量 = `open_amount` − `locked_amount`。`--pair` は CLI 側の絞り込み） | `margin-positions --pair=btc_jpy` |
+| `margin-positions` | 信用の建玉（`locked_amount` 付き。返済可能数量 = `open_amount` − `locked_amount`。建玉が無い向きも `open_amount` 0 の行で返る。`--pair` は CLI 側の絞り込み） | `margin-positions --pair=btc_jpy` |
 
 > `trade-history --all` / `trade-history-all` は自動でページングします。
 > 既定の上限は `--max-pages=1000`（API 仕様変更などで無限化しないための

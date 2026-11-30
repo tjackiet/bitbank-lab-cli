@@ -51,6 +51,8 @@ export const privateMarginSchemas: Record<string, SchemaDef> = {
         payables: { type: "object", properties: { amount: n } },
         positions: {
           type: "array",
+          description:
+            "One row per margin pair × side, returned even with no position (open_amount 0)",
           items: {
             type: "object",
             properties: {
@@ -69,7 +71,11 @@ export const privateMarginSchemas: Record<string, SchemaDef> = {
             },
           },
         },
-        losscut_threshold: { type: "object", properties: { individual: n, company: n } },
+        losscut_threshold: {
+          type: "object",
+          description: "Ratios as returned by the API (e.g. 0.5), not percentages",
+          properties: { individual: n, company: n },
+        },
       },
     },
   },

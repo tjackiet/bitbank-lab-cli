@@ -145,7 +145,7 @@ bitbank trade create-order --pair=btc_jpy --side=buy --type=limit --price=900000
    PARAM で止まる（API には送らない、承認前のクロスチェック）
    ```bash
    bitbank trade create-margin-order --pair=btc_jpy --side=sell --position-side=long \
-     --type=limit --price=15000000 --amount=0.001 --intent=close
+     --type=market --amount=0.001 --intent=close
    ```
    ```text
    🔍 DRY RUN（実際のAPIは叩きません）
@@ -155,6 +155,16 @@ bitbank trade create-order --pair=btc_jpy --side=buy --type=limit --price=900000
    ※ 信用の手数料・利息は見積りに含みません。margin-status / margin-positions で確認してください
    ```
    信用の手数料・利息は現物と別体系なので、ドライランは見積りを出さない
+3. **本番のあとは、その注文の約定を注文 ID で確かめる。** 送った直後の応答は、成行でも `status: "UNFILLED"` の
+   ことがある（約定はその直後）。応答の `order_id` で注文を引き直し、`status`（全量なら `FULLY_FILLED`）と
+   `executed_amount`（約定数量。何回に分かれて約定しても合計で出る）を見るのが主な判定。
+   `margin-positions` は同じペア・向きの建玉をまとめた値なので補助の確認に使う。建玉が無い向きも
+   `open_amount: 0` の行で返るので、行が消えるかではなく `open_amount` の増減で見る（全量返済なら 0 に戻る）
+   ```bash
+   bitbank order --pair=btc_jpy --order-id=123456789   # 応答の order_id に置き換える
+   bitbank margin-positions --pair=btc_jpy
+   ```
+   指値が現在値から離れすぎていると `70021`（乖離率の超過）で断られる。現在値に近い価格で出し直す
 
 | 操作 | `--side` | `--position-side` |
 |---|---|---|
