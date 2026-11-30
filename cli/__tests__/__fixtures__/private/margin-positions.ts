@@ -8,6 +8,8 @@
 //   position は最低 1 件入れて「建玉が 1 件でもあるとパース失敗」だった回帰を踏み続ける。
 //   数値は API が返す「文字列」のまま（CLI 側 numStr が number へ変換する）。
 //   occurred_at / due_date_at のみ Unix ms の number。
+//   locked_amount は未約定の返済注文が予約している数量（公式 rest-api.md「Get margin positions」）。
+//   ペアの違う建玉を 2 件入れ、--pair の CLI 側の絞り込みを検査できるようにする（API はパラメータを取らない）。
 
 export const marginPositionsFixture = {
   notice: {
@@ -22,10 +24,21 @@ export const marginPositionsFixture = {
       pair: "btc_jpy",
       position_side: "long",
       open_amount: "0.01",
+      locked_amount: "0.004",
       product: "150000",
       average_price: "15000000",
       unrealized_fee_amount: "0.5",
       unrealized_interest_amount: "1.2",
+    },
+    {
+      pair: "eth_jpy",
+      position_side: "short",
+      open_amount: "0.5",
+      locked_amount: "0",
+      product: "250000",
+      average_price: "500000",
+      unrealized_fee_amount: "0",
+      unrealized_interest_amount: "3.4",
     },
   ],
   losscut_threshold: { individual: "80", company: "60" },

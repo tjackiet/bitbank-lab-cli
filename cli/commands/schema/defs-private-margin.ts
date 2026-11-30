@@ -1,6 +1,5 @@
 import { p, type SchemaDef } from "./types.js";
 
-const pair = p("string", "Trading pair (e.g. btc_jpy)");
 const n = { type: "number" };
 const s = { type: "string" };
 const sn = { type: ["string", "null"] };
@@ -40,7 +39,8 @@ export const privateMarginSchemas: Record<string, SchemaDef> = {
   },
   "margin-positions": {
     category: "private",
-    params: { pair },
+    // API はパラメータを取らず全ペアを返す。--pair は CLI 側で positions を絞り込むだけ
+    params: { pair: p("string", "Filter positions by pair on the CLI side (e.g. btc_jpy)") },
     output: {
       type: "object",
       properties: {
@@ -57,6 +57,11 @@ export const privateMarginSchemas: Record<string, SchemaDef> = {
               pair: s,
               position_side: s,
               open_amount: n,
+              locked_amount: {
+                type: "number",
+                description:
+                  "Amount reserved by unfilled close orders; closable = open_amount - locked_amount",
+              },
               product: n,
               average_price: n,
               unrealized_fee_amount: n,
