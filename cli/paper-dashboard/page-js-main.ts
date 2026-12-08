@@ -70,7 +70,7 @@ function renderPnl(s) {
   host.parentElement.classList.toggle("stale", !!s.sections.pnl.error);
   if (!d) { host.appendChild(emptyNote("まだ取得できていません")); return; }
   var row = function (r, kind) {
-    return [r.pair, kind, fmtNum(r.position), fmtNum(r.avgCost), fmtNum(r.currentPrice),
+    return [r.pair, kind, fmtNum(r.position), fmtPrice(r.avgCost, r.pair), fmtPrice(r.currentPrice, r.pair),
       pnlCell(r.realizedPnl), pnlCell(r.unrealizedPnl), pnlCell(r.totalPnl)];
   };
   var rows = Object.keys(d.perPair).sort().map(function (k) { return row(d.perPair[k], "現物"); });
@@ -102,7 +102,7 @@ function renderOrders(s) {
   if (d.length === 0) { host.appendChild(emptyNote("未約定の注文はありません")); return; }
   var rows = d.map(function (o) {
     return [fmtDateTime(o.createdAt), o.pair, SIDE[o.side] || o.side, o.positionSide ? "信用" + POS[o.positionSide] : "現物",
-      TYPE[o.type] || o.type, fmtNum(o.price), fmtNum(o.amount), o.id];
+      TYPE[o.type] || o.type, fmtPrice(o.price, o.pair), fmtNum(o.amount), o.id];
   });
   host.appendChild(table([["発注時刻", false], ["ペア", false], ["売買", false], ["区分", false],
     ["種別", false], ["価格", true], ["数量", true], ["ID", false]], rows));

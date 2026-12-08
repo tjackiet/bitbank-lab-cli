@@ -26,6 +26,13 @@ var SIGNED = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 2, signDisp
 var PCT = new Intl.NumberFormat("ja-JP", { style: "percent", maximumFractionDigits: 2 });
 
 function fmtNum(v) { return isNum(v) ? NUM.format(v) : "—"; }
+// 価格（平均取得単価・現在値・指値）。bitbank の JPY 建てペアの価格の刻みは最も細かくて小数 4 桁（pairs の price_digits）
+// なので、約定・指値の価格はそのまま出て、平均取得単価だけが小数 4 桁で丸まる。BTC 建て（刻みは 8 桁）は数量と同じ 8 桁
+var PRICE_JPY = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 4 });
+function fmtPrice(v, pair) {
+  if (!isNum(v)) return "—";
+  return /_jpy$/.test(String(pair)) ? PRICE_JPY.format(v) : NUM.format(v);
+}
 function fmtJpy(v) { return isNum(v) ? JPY.format(v) + " 円" : "—"; }
 function fmtPnl(v) { return isNum(v) ? SIGNED.format(v) + " 円" : "—"; }
 function fmtRatio(v) { return isNum(v) ? PCT.format(v) : "—"; }
