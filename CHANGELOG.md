@@ -12,6 +12,15 @@
 
 ## [Unreleased]
 
+### Security
+
+- `npm audit --audit-level=high`（`security.yml` の merge gate）で落ちていた high 3 件（`ws` と、それに依存する
+  `engine.io-client` / `socket.io-client`）を解消した。根は `socket.io-client` → `engine.io-client` が使う `ws` 8.21.0 の DoS（GHSA-37g9-w4hg-h9qr。自動 pong 応答の
+  無制限な蓄積によるメモリ枯渇）で、最新の `engine.io-client` 6.6.8 も `ws` を `~8.21.0` に固定しているため、
+  `package.json` の `overrides` で `engine.io-client` の中の `ws` だけを修正版 8.23.1 に差し替えた
+  （同一メジャー内。8.23.1 は公開から 7 日以上）。`stream` / `watch` の挙動は変わらない。上流が修正版に
+  追従したら `overrides` は外してよい
+
 ### Added
 
 - `bitbank paper dashboard` を追加（[ADR-011](docs/adr/011-paper-dashboard-local-readonly-server.md)）。127.0.0.1 だけで
