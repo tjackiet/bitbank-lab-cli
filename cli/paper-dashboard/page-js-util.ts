@@ -35,9 +35,15 @@ function fmtPrice(v, pair) {
 }
 function fmtJpy(v) { return isNum(v) ? JPY.format(v) + " 円" : "—"; }
 function fmtPnl(v) { return isNum(v) ? SIGNED.format(v) + " 円" : "—"; }
+// 損益計（現物・信用の合計）用。タイル・推移のグラフ・推移の表で円単位に丸めて出す（銘柄ごとの明細は小数 2 桁のまま）。
+// 色も丸めた後の値で決める（-0.4 は「0 円」で色なし）。丸めは Intl の既定と同じく 0 から遠い側（-0.5 は -1）
+var SIGNED_INT = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 0, signDisplay: "exceptZero" });
+function fmtPnlInt(v) { return isNum(v) ? SIGNED_INT.format(v) + " 円" : "—"; }
+function signClassInt(v) { return isNum(v) ? signClass(Math.sign(v) * Math.round(Math.abs(v))) : ""; }
 function fmtRatio(v) { return isNum(v) ? PCT.format(v) : "—"; }
 function signClass(v) { return isNum(v) && v > 0 ? "pos" : isNum(v) && v < 0 ? "neg" : ""; }
 function pnlCell(v) { return { text: fmtPnl(v), cls: signClass(v) }; }
+function pnlCellInt(v) { return { text: fmtPnlInt(v), cls: signClassInt(v) }; }
 
 function fmtTime(iso) {
   var d = new Date(iso || "");
