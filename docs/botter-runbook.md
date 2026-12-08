@@ -73,6 +73,7 @@ bitbank paper create-order --pair=btc_jpy --side=buy --type=limit --price=100000
 bitbank paper tick                  # 直前 tick 以降の 1m 足で指値 fill を解決
 bitbank paper assets                # 仮想残高（available / locked / total）
 bitbank paper pnl --pair=btc_jpy    # 損益サマリ（realized + unrealized）
+bitbank paper dashboard             # 損益・残高・注文・保証金率をブラウザで常時表示（127.0.0.1、Ctrl+C で停止）
 ```
 
 信用（新規建て・返済）の戦略も paper で練習できる。建てる前に `paper margin-status` で保証金率と
