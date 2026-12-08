@@ -178,6 +178,8 @@ bitbank profile add main
 # API secret は対話で hidden 入力（画面に出ない）
 ```
 
+最初に登録したプロファイルは自動で default になります。2 件目以降は `--default` を付けたときだけ default が切り替わります（既存の default は変わりません）。
+
 `profiles.json` は `$XDG_CONFIG_HOME/bitbank/profiles.json`（未設定時は `~/.bitbank/profiles.json`）に **0600** で保存されます。
 
 ```bash

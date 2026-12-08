@@ -86,6 +86,28 @@ describe("profile CRUD", () => {
     expect(unwrap(loadProfiles(path)).default).toBe("main");
   });
 
+  it("add: the first profile becomes default without --default", async () => {
+    const r = await profileAdd({ name: "tax" }, fakePrompts());
+    expect(unwrap(r).default).toBe(true);
+    expect(unwrap(loadProfiles(path)).default).toBe("tax");
+  });
+
+  it("add: a later profile does not take over the existing default", async () => {
+    await profileAdd({ name: "main" }, fakePrompts());
+    const r = await profileAdd({ name: "sub" }, fakePrompts());
+    expect(unwrap(r).default).toBe(false);
+    expect(unwrap(loadProfiles(path)).default).toBe("main");
+  });
+
+  it("add: does not pick a default when other profiles exist without one", async () => {
+    await profileAdd({ name: "main" }, fakePrompts());
+    await profileAdd({ name: "sub" }, fakePrompts());
+    await profileRemove({ name: "main", confirm: true });
+    const r = await profileAdd({ name: "third" }, fakePrompts());
+    expect(unwrap(r).default).toBe(false);
+    expect(unwrap(loadProfiles(path)).default).toBeNull();
+  });
+
   it("add: rejects duplicate name", async () => {
     await profileAdd({ name: "main" }, fakePrompts());
     const r2 = await profileAdd({ name: "main" }, fakePrompts());

@@ -12,7 +12,10 @@ export const profileSchemas: Record<string, SchemaDef> = {
     params: {
       name,
       description: p("string", "Free-form note stored alongside the profile"),
-      default: p("boolean", "Also make this the default profile"),
+      default: p(
+        "boolean",
+        "Also make this the default profile (the first profile added becomes the default automatically)",
+      ),
     },
     // key/secret は flag 受け禁止（shell 履歴に残るため）。env か対話 hidden 入力のみ。
     output: { type: "object", properties: { added: s, default: b, description: s } },

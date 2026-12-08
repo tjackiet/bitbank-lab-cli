@@ -42,8 +42,17 @@
 - `recipe-portfolio-review` が `portfolio` の信用の口座も取り、追証・不足金が出ていれば「要見直し」、信用の建玉が
   あるのに情報が取れなければ「判断保留」にするようにした（建玉の有無が分からなければ、現物だけを見た判断だと明記する）。
   分散の評価が現物だけを対象にしていることを明記し、信用の建玉があるペアはボラの確認の対象に含める
+- `bitbank profile add` で最初に登録したプロファイルを、`--default` なしでも自動で default にするようにした。
+  これまでは default が空のまま残り、登録した直後に private / tax コマンドを実行すると「`bitbank profile add` で
+  登録してください」と返っていた。2 件目以降は従来どおり `--default` を付けたときだけ切り替わる。
+  なお legacy env vars（`BITBANK_API_KEY` / `BITBANK_API_SECRET`）で運用していた環境で初めて profile を登録すると、
+  解決優先度（default profile → legacy env vars）により以後はその profile が使われる
 
 ### Fixed
+
+- プロファイルは登録済みで default だけが無い（または削除済みのプロファイルを指している）状態で private コマンドを
+  実行すると、プロファイルの新規登録を促すエラーが出ていた。登録済みのプロファイル名を挙げ、
+  `bitbank profile set-default <name>` か `--profile=<name>` を案内するようにした
 
 - `bitbank watch` の `--duration` / `--idle-timeout` / `--backoff-cap` に約 24.8 日（2147483 秒）を超える値を渡すと、
   Node の setTimeout の上限（2^31-1 ms）を超えて 1ms に丸められ、`--duration` なら起動直後に `Stopped: duration` で

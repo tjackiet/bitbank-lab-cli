@@ -65,7 +65,7 @@ secret は対話プロンプトで hidden 入力する前提で、モデルが f
 ```bash
 # 対話: API key と API secret を聞かれる（secret は hidden 入力）
 bitbank profile add main --format=json
-# default にしたいとき
+# 最初の 1 件は自動で default になる。2 件目以降を default にしたいとき
 bitbank profile add main --default --format=json
 # 説明を付ける
 bitbank profile add sub --description="サブ口座 read-only" --format=json

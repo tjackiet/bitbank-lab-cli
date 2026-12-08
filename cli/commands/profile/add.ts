@@ -47,9 +47,13 @@ export async function profileAdd(
     if (Object.hasOwn(current.profiles, name)) {
       return { success: false, error: `Profile "${name}" already exists`, exitCode: EXIT.PARAM };
     }
+    // 最初の 1 件は自動で default にする。default が無いままだと private コマンドが
+    // 「profile add してください」と返し、登録した直後の利用者が止まるため。
+    // 2 件目以降は --default を付けたときだけ切り替える（既存の default を黙って奪わない）
+    const isFirst = Object.keys(current.profiles).length === 0;
     const next: ProfilesFile = {
       version: 1,
-      default: args.setDefault ? name : current.default,
+      default: args.setDefault || isFirst ? name : current.default,
       profiles: {
         ...current.profiles,
         [name]: { key, secret, description: args.description, createdAt: nowIso() },
