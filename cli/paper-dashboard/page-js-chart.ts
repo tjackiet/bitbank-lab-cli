@@ -94,7 +94,7 @@ function renderChart(host, points) {
     var lx = x(Date.parse(last.at)), ly = y(last[s.key]);
     root.appendChild(svg("circle", { class: "dot dot-" + s.n, cx: lx, cy: ly, r: 4 }));
     if (labelEnds) {
-      root.appendChild(svg("text", { class: "end-label", x: lx + 8, y: ly + 4 }, s.name + " " + fmtPnl(last[s.key])));
+      root.appendChild(svg("text", { class: "end-label", x: lx + 8, y: ly + 4 }, s.name + " " + fmtPnlInt(last[s.key])));
     }
   });
   var cross = svg("line", { class: "cross", y1: m.t, y2: H - m.b, x1: 0, x2: 0, visibility: "hidden" });
@@ -112,7 +112,7 @@ function renderChart(host, points) {
     active.forEach(function (s) {
       var row = el("div", "t-row");
       row.appendChild(el("span", "key k-" + s.n));
-      row.appendChild(el("strong", "", fmtPnl(points[k][s.key])));
+      row.appendChild(el("strong", "", fmtPnlInt(points[k][s.key])));
       row.appendChild(el("span", "t-name", s.name));
       tip.appendChild(row);
     });
@@ -148,7 +148,7 @@ function renderSeriesTable(host, points) {
   clear(host);
   if (points.length === 0) { host.appendChild(emptyNote("まだ点がありません")); return; }
   var rows = points.slice().reverse().map(function (p) {
-    return [fmtDateTime(p.at), pnlCell(p.spot), isNum(p.margin) ? pnlCell(p.margin) : "—"];
+    return [fmtDateTime(p.at), pnlCellInt(p.spot), isNum(p.margin) ? pnlCellInt(p.margin) : "—"];
   });
   host.appendChild(table([["時刻", false], ["現物の損益計", true], ["信用の損益計", true]], rows));
 }

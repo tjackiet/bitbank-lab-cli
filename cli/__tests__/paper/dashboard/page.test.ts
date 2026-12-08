@@ -9,6 +9,9 @@ import { UTIL_JS } from "../../../paper-dashboard/page-js-util.js";
 function loadUtil(): {
   fmtPrice: (v: unknown, pair: string) => string;
   fmtNum: (v: unknown) => string;
+  fmtPnl: (v: unknown) => string;
+  fmtPnlInt: (v: unknown) => string;
+  signClassInt: (v: unknown) => string;
 } {
   const ctx = createContext({});
   new Script(UTIL_JS).runInContext(ctx);
@@ -60,6 +63,22 @@ describe("paper dashboard page", () => {
     expect(fmtPrice(0.03123456, "eth_btc")).toBe("0.03123456");
     // 数量は従来どおり 8 桁
     expect(fmtNum(0.00012345)).toBe("0.00012345");
+  });
+
+  it("損益計（タイル・推移）は円単位（小数なし）、銘柄ごとの明細は小数 2 桁のまま", () => {
+    const { fmtPnlInt, fmtPnl, signClassInt } = loadUtil();
+    expect(fmtPnlInt(-976771.09)).toBe("-976,771 円");
+    expect(fmtPnlInt(-4388.73)).toBe("-4,389 円");
+    expect(fmtPnlInt(1234.5)).toBe("+1,235 円");
+    // 0 に丸まる値は符号も色も付けない
+    expect(fmtPnlInt(-0.4)).toBe("0 円");
+    expect(signClassInt(-0.4)).toBe("");
+    expect(signClassInt(-4388.73)).toBe("neg");
+    // 丸めは 0 から遠い側。表示と色が食い違わない
+    expect(fmtPnlInt(-0.5)).toBe("-1 円");
+    expect(signClassInt(-0.5)).toBe("neg");
+    expect(fmtPnlInt(null)).toBe("—");
+    expect(fmtPnl(-976771.09)).toBe("-976,771.09 円");
   });
 
   it("JS が使う CSS のクラス（系列色・メーター）が定義されている", () => {

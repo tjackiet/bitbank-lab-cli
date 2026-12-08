@@ -44,12 +44,12 @@ function renderTiles(s) {
   var host = $("tiles"), pnl = s.sections.pnl, mg = s.sections.margin;
   clear(host);
   var tot = pnl.data ? pnl.data.total : null;
-  host.appendChild(tile("現物の損益計", tot ? fmtPnl(tot.totalPnl) : "—", tot ? signClass(tot.totalPnl) : "",
-    tot ? "実現 " + fmtPnl(tot.realizedPnl) + " ・ 含み " + fmtPnl(tot.unrealizedPnl) : null, !!pnl.error));
+  host.appendChild(tile("現物の損益計", tot ? fmtPnlInt(tot.totalPnl) : "—", tot ? signClassInt(tot.totalPnl) : "",
+    tot ? "実現 " + fmtPnlInt(tot.realizedPnl) + " ・ 含み " + fmtPnlInt(tot.unrealizedPnl) : null, !!pnl.error));
   var mt = pnl.data && pnl.data.margin ? pnl.data.margin.total : null;
   if (mt) {
-    host.appendChild(tile("信用の損益計", fmtPnl(mt.totalPnl), signClass(mt.totalPnl),
-      "実現 " + fmtPnl(mt.realizedPnl) + " ・ 含み " + fmtPnl(mt.unrealizedPnl), !!pnl.error));
+    host.appendChild(tile("信用の損益計", fmtPnlInt(mt.totalPnl), signClassInt(mt.totalPnl),
+      "実現 " + fmtPnlInt(mt.realizedPnl) + " ・ 含み " + fmtPnlInt(mt.unrealizedPnl), !!pnl.error));
   }
   var md = mg.data;
   if (md && isNum(md.total_margin_balance_percentage)) {
