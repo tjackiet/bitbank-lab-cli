@@ -14,15 +14,15 @@ import { withStatePath } from "../../paper-result.js";
 import { defaultStatePath, loadState } from "../../paper-state.js";
 import type { Result } from "../../types.js";
 import { formatZodError } from "../../validators.js";
-import { type LifecycleReason, setupLifecycle } from "../../watch/lifecycle.js";
+import { type LifecycleReason, MAX_TIMER_SEC, setupLifecycle } from "../../watch/lifecycle.js";
 
 export const DASHBOARD_DEFAULT_PORT = 8787;
 export const DASHBOARD_DEFAULT_INTERVAL_SEC = 60;
 // 指値の約定・信用の判定は 1 分足で進むので、30 秒より細かく取り直しても値はほとんど変わらず API を叩く回数だけ増える
 export const DASHBOARD_MIN_INTERVAL_SEC = 30;
 export const DASHBOARD_MAX_INTERVAL_SEC = 3600;
-// setTimeout の上限（2^31-1 ms）。超えると Node は 1ms に丸めて即座に止まるので、入力の段階で弾く（約 24.8 日）
-export const DASHBOARD_MAX_DURATION_SEC = 2147483;
+// setTimeout の上限（約 24.8 日）。超えると Node は 1ms に丸めて即座に止まるので、入力の段階で弾く
+export const DASHBOARD_MAX_DURATION_SEC = MAX_TIMER_SEC;
 
 const intFlag = (flag: string, min: number, max: number) => {
   const msg = `--${flag} must be an integer between ${min} and ${max}`;

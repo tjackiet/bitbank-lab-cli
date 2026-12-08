@@ -2518,7 +2518,7 @@
           },
           "duration": {
             "type": "string",
-            "description": "Stop after N seconds (default: run until interrupted)"
+            "description": "Stop after N seconds, up to 2147483 (default: run until interrupted)"
           },
           "count": {
             "type": "string",
@@ -2526,7 +2526,7 @@
           },
           "idle-timeout": {
             "type": "string",
-            "description": "Reconnect when no event arrives for N seconds",
+            "description": "Reconnect when no event arrives for N seconds, up to 2147483",
             "default": "30"
           },
           "max-retries": {
@@ -2536,7 +2536,7 @@
           },
           "backoff-cap": {
             "type": "string",
-            "description": "Reconnect backoff cap in seconds",
+            "description": "Reconnect backoff cap in seconds, up to 2147483",
             "default": "32"
           }
         },
