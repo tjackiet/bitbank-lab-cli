@@ -12,6 +12,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- `bitbank paper dashboard` を追加（[ADR-011](docs/adr/011-paper-dashboard-local-readonly-server.md)）。127.0.0.1 だけで
+  待ち受ける閲覧専用のローカルダッシュボードで、paper の損益（現物・信用）・起動してからの損益の推移・保証金率と
+  追証 / 強制決済のしきい値・残高・未約定の注文をブラウザで常時表示する。`--interval` 秒（既定 60、30〜3600）ごとに
+  `paper assets` / `active-orders` / `pnl` / `margin-status` を呼び直し、その出力をそのまま表示する（画面側では計算しない）。
+  Host ヘッダの検査（DNS rebinding 対策）と CSP 付き。依存は増やさない（`node:http` のみ）
+
 ### Changed
 
 - `portfolio` skill が、信用の口座があれば `margin-status` / `margin-positions` も取り、追証・不足金・保証金率・
