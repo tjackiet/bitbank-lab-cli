@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type DashboardReady, paperDashboard } from "../../../commands/paper/dashboard.js";
 import { paperInit } from "../../../commands/paper/init.js";
 import type { PaperPnlOutput } from "../../../commands/paper/pnl-format.js";
+import type { PaperPnlHistoryOutput } from "../../../commands/paper/pnl-history.js";
 import type { DashboardSnapshot, DashboardSources } from "../../../paper-dashboard/store.js";
 import type { MarginStatusView } from "../../../paper-margin/status.js";
 import type { Result } from "../../../types.js";
@@ -36,6 +37,11 @@ const fakeSources = (): DashboardSources => ({
     } as unknown as PaperPnlOutput,
   }),
   margin: async () => ({ success: true, data: { status: "NORMAL" } as MarginStatusView }),
+  history: async () => ({
+    success: true,
+    data: { interval: "1day", points: [], omitted: [] } as unknown as PaperPnlHistoryOutput,
+  }),
+  trades: async () => ({ success: true, data: [] }),
 });
 
 // 最初の取得が終わるまで /api/snapshot を読み直す（待ち受けの開始と最初の取得は並行して進む）

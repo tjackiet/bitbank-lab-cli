@@ -14,6 +14,8 @@ const snap: DashboardSnapshot = {
     orders: { data: [], error: null, updatedAt: null },
     pnl: { data: null, error: "x", updatedAt: null },
     margin: { data: null, error: null, updatedAt: null },
+    history: { data: null, error: null, updatedAt: null },
+    trades: { data: [], error: null, updatedAt: null },
   },
   series: [],
 };

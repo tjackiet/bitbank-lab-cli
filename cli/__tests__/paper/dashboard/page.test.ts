@@ -1,8 +1,10 @@
+// 100行超: ブラウザ側 JS の構文・要素 id・CSS クラスの対応と、書式・日ごとのグラフの補助関数（vm で評価）を網羅
 import { createContext, Script } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { PAGE_CSS } from "../../../paper-dashboard/page-css.js";
 import { PAGE_HTML } from "../../../paper-dashboard/page-html.js";
 import { PAGE_JS } from "../../../paper-dashboard/page-js.js";
+import { DAILY_JS } from "../../../paper-dashboard/page-js-daily.js";
 import { UTIL_JS } from "../../../paper-dashboard/page-js-util.js";
 
 // ブラウザ側の書式の補助（UTIL_JS）を vm で評価して関数を取り出す（document は呼ばれるまで参照しない）
@@ -81,6 +83,46 @@ describe("paper dashboard page", () => {
     expect(fmtPnl(-976771.09)).toBe("-976,771.09 円");
   });
 
+  it("日ごとのグラフ: 約定は時刻の位置に印として置き、ツールチップには前の点からその点までの約定を並べる", () => {
+    const ctx = createContext({});
+    new Script(UTIL_JS + DAILY_JS).runInContext(ctx);
+    const { dailyOpts } = ctx as unknown as {
+      dailyOpts: (
+        points: { at: string; kind: string }[],
+        fills: {
+          filledAt: string;
+          side: string;
+          pair: string;
+          amount: number;
+          fillPrice: number;
+        }[],
+      ) => { marks: { t: number; side: string }[]; tipExtra: (k: number) => string[] };
+    };
+    const points = [
+      { at: "2026-12-01T00:00:00.000Z", kind: "start" },
+      { at: "2026-12-02T00:00:00.000Z", kind: "close" },
+      { at: "2026-12-03T00:00:00.000Z", kind: "close" },
+    ];
+    const f = (at: string, side = "buy") => ({
+      filledAt: at,
+      side,
+      pair: "btc_jpy",
+      amount: 0.1,
+      fillPrice: 9000000,
+    });
+    const fills = [
+      f("2026-12-01T10:00:00.000Z"),
+      ...Array.from({ length: 6 }, (_, i) => f(`2026-12-02T0${i + 1}:00:00.000Z`, "sell")),
+    ];
+    const o = dailyOpts(points, fills);
+    expect(o.marks[0]).toEqual({ t: Date.parse("2026-12-01T10:00:00.000Z"), side: "buy" });
+    expect(o.tipExtra(0)).toEqual([]);
+    expect(o.tipExtra(1)).toEqual(["買い btc_jpy 0.1 @ 9,000,000"]);
+    // 1 つの点に 5 件を超える約定があれば残りは件数だけ
+    expect(o.tipExtra(2)).toHaveLength(6);
+    expect(o.tipExtra(2).at(-1)).toBe("ほか 1 件");
+  });
+
   it("JS が使う CSS のクラス（系列色・メーター）が定義されている", () => {
     for (const cls of [
       ".k-1",
@@ -91,6 +133,8 @@ describe("paper dashboard page", () => {
       ".dot-2",
       ".meter-fill.warn",
       ".meter-fill.crit",
+      ".mark",
+      ".t-extra",
     ]) {
       expect(PAGE_CSS, cls).toContain(cls);
     }

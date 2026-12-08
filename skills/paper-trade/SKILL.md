@@ -196,9 +196,12 @@ bitbank paper dashboard --port=9000 --interval=30 --duration=3600 --format=json 
   ユーザーのブラウザからは開けないので、その場合はユーザーに手元で実行してもらう
 - 待ち受けを始めたときに 1 回だけ、envelope の `data.url` と `meta.statePath` を出す。`meta.statePath` が意図した
   口座かを確かめる
-- `--interval` 秒（既定 60、30〜3600）ごとに `paper assets` / `active-orders` / `pnl` / `margin-status` を呼び直し、
+- `--interval` 秒（既定 60、30〜3600）ごとに `paper assets` / `active-orders` / `pnl` / `margin-status` /
+  `pnl-history` / `trade-history` を呼び直し、
   その出力をそのまま表示する（画面側では計算しないので `paper pnl` と数字が食い違わない）。約定・信用の判定は
   1 分足で進むので、更新は分単位
+- 日ごとの損益の推移（`paper pnl-history`）も出す。口座を作った日からの推移で、下端の ▲（買い）・▼（売り）が
+  約定の位置。右端は今の値で、合計のタイルと同じ数字になる。信用は含まない
 - 起動してからの損益の推移はメモリ上だけに持ち、止めると消える（state には保存しない）
 - 発注・取り消しはページからはできない。CLI で行えば次の取得で画面に反映される
 - 未初期化なら起動しない（`paper init` を案内する）。ポートが使用中なら PARAM（終了コード 4）で止まるので

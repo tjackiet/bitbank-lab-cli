@@ -80,6 +80,9 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 .chart .dot-1 { fill: var(--series-1); } .chart .dot-2 { fill: var(--series-2); }
 .chart .end-label { fill: var(--text-primary); font-size: 12px; }
 .chart .cross { stroke: var(--text-secondary); stroke-width: 1; }
+.chart .mark { fill: var(--text-secondary); }
+.tooltip .t-extra { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.card h3 { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin: 16px 0 4px; }
 .tooltip {
   position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1);
   color: var(--text-primary); border: 1px solid var(--border); border-radius: 6px;

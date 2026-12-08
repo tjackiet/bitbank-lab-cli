@@ -23,6 +23,13 @@ export const PAGE_HTML = `<!DOCTYPE html>
   <main>
     <section class="tiles" id="tiles" aria-label="損益の合計"></section>
     <section class="card">
+      <h2>日ごとの損益の推移（現物）</h2>
+      <p class="sub">口座を作ってからの値です。日本時間 9 時（UTC 0 時）ごとに、保有を前日の日足の終値で評価しています。右端は今の値です。下端の ▲ は買い、▼ は売りの約定です。信用は含みません。</p>
+      <div class="chart" id="daily-chart"></div>
+      <p class="notice" id="daily-omitted" hidden></p>
+      <details><summary>推移と約定を表で見る</summary><div id="daily-table"></div></details>
+    </section>
+    <section class="card">
       <h2>起動してからの損益の推移</h2>
       <p class="sub">ダッシュボードを起動してからの値です。プロセスを止めると消えます（state には保存しません）。</p>
       <div class="chart" id="chart"></div>
@@ -43,7 +50,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
   </main>
   <footer class="foot">
     <p>PAPER（仮想資金）の値で、実口座の損益ではありません。表示はすべて <code>bitbank paper</code> の
-    assets / active-orders / pnl / margin-status の出力そのものです。</p>
+    assets / active-orders / pnl / margin-status / pnl-history / trade-history の出力そのものです。</p>
     <p>成行は last 価格、指値は指値ぴったりで約定（スリッページなし）。手数料はライブの maker / taker。
     信用の評価価格は ticker の last、保証金は JPY 残高だけです（本番の口座の状態は private の margin-status で確認してください）。</p>
     <p>このページは閲覧専用です。発注・取り消しは CLI から行ってください。</p>

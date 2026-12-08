@@ -21,7 +21,7 @@ export const paperDashboardSchemas: Record<string, SchemaDef> = {
       }),
       interval: p(
         "string",
-        `Seconds between refreshes (${DASHBOARD_MIN_INTERVAL_SEC}-${DASHBOARD_MAX_INTERVAL_SEC}). Each refresh calls paper assets / active-orders / pnl / margin-status, which run the usual lazy tick`,
+        `Seconds between refreshes (${DASHBOARD_MIN_INTERVAL_SEC}-${DASHBOARD_MAX_INTERVAL_SEC}). Each refresh calls paper assets / active-orders / pnl / margin-status / pnl-history / trade-history, which run the usual lazy tick`,
         { default: String(DASHBOARD_DEFAULT_INTERVAL_SEC) },
       ),
       // 停止条件を付けないと SIGINT まで動き続ける（エージェントが起動するなら付けるか、バックグラウンドで動かす）

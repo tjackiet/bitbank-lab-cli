@@ -1,6 +1,7 @@
 // 100行超: 欄の成功・失敗・前回値の保持・推移の上限・取得の重複防止の各シナリオを網羅
 import { describe, expect, it, vi } from "vitest";
 import type { PaperPnlOutput } from "../../../commands/paper/pnl-format.js";
+import type { PaperPnlHistoryOutput } from "../../../commands/paper/pnl-history.js";
 import { createDashboardStore, type DashboardSources } from "../../../paper-dashboard/store.js";
 import type { MarginStatusView } from "../../../paper-margin/status.js";
 import type { Result } from "../../../types.js";
@@ -20,6 +21,8 @@ function pnl(spot: number, margin?: number): PaperPnlOutput {
   };
 }
 
+const HISTORY = { interval: "1day", points: [], omitted: [] } as unknown as PaperPnlHistoryOutput;
+
 function ok<T>(data: T, statePath = "/tmp/a.json"): Result<T> {
   return { success: true, data, meta: { statePath } } as Result<T>;
 }
@@ -30,6 +33,8 @@ function sources(over: Partial<DashboardSources> = {}): DashboardSources {
     orders: async () => ok([]),
     pnl: async () => ok(pnl(100)),
     margin: async () => ok({ status: "NORMAL" } as MarginStatusView),
+    history: async () => ok(HISTORY),
+    trades: async () => ok([]),
     ...over,
   };
 }
@@ -160,6 +165,8 @@ describe("paper dashboard store", () => {
         orders: track("orders", ok([])),
         pnl: track("pnl", ok(pnl(0))),
         margin: track("margin", ok({ status: "NORMAL" } as MarginStatusView)),
+        history: track("history", ok(HISTORY)),
+        trades: track("trades", ok([])),
       },
       intervalSec: 60,
     });
@@ -173,6 +180,10 @@ describe("paper dashboard store", () => {
       "pnl:end",
       "margin:start",
       "margin:end",
+      "history:start",
+      "history:end",
+      "trades:start",
+      "trades:end",
     ]);
   });
 });

@@ -4539,7 +4539,7 @@
           },
           "interval": {
             "type": "string",
-            "description": "Seconds between refreshes (30-3600). Each refresh calls paper assets / active-orders / pnl / margin-status, which run the usual lazy tick",
+            "description": "Seconds between refreshes (30-3600). Each refresh calls paper assets / active-orders / pnl / margin-status / pnl-history / trade-history, which run the usual lazy tick",
             "default": "60"
           },
           "duration": {

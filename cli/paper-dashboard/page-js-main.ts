@@ -6,8 +6,9 @@
 // ブラウザは 5 秒ごとにローカルのプロセスへ問い合わせる。API を叩く頻度はプロセス側の --interval で決まり、
 // ここを短くしても bitbank へのリクエストは増えない。
 export const MAIN_JS = `
-var LABELS = { assets: "残高", orders: "未約定の注文", pnl: "損益", margin: "信用の口座" };
-var KEYS = ["assets", "orders", "pnl", "margin"];
+var LABELS = { assets: "残高", orders: "未約定の注文", pnl: "損益", margin: "信用の口座",
+  history: "日ごとの損益", trades: "約定履歴" };
+var KEYS = ["assets", "orders", "pnl", "margin", "history", "trades"];
 // lastPolledAt は undefined から始める（最初の応答は polledAt が null でも描画し、各欄に「まだ取得できていません」を出す）
 var latest = null, lastPolledAt;
 
@@ -60,10 +61,6 @@ function renderTiles(s) {
   }
 }
 
-var SIDE = { buy: "買い", sell: "売り" };
-var POS = { long: "ロング", short: "ショート" };
-var TYPE = { limit: "指値", market: "成行" };
-
 function renderPnl(s) {
   var host = $("pnl"), d = s.sections.pnl.data;
   clear(host);
@@ -113,7 +110,8 @@ function render(s) {
   renderMeta(s);
   renderErrors(s);
   renderTiles(s);
-  renderChart($("chart"), s.series);
+  renderDaily(s);
+  renderChart($("chart"), s.series, LIVE_OPTS);
   renderSeriesTable($("series-table"), s.series);
   renderMargin(s);
   renderPnl(s);
@@ -145,7 +143,11 @@ function poll() {
 var resizeTimer = null;
 window.addEventListener("resize", function () {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(function () { if (latest) renderChart($("chart"), latest.series); }, 150);
+  resizeTimer = setTimeout(function () {
+    if (!latest) return;
+    renderDaily(latest);
+    renderChart($("chart"), latest.series, LIVE_OPTS);
+  }, 150);
 });
 poll();
 `;

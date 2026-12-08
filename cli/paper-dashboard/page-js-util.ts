@@ -77,6 +77,10 @@ function table(head, rows, totalFrom) {
   return t;
 }
 
+var SIDE = { buy: "買い", sell: "売り" };
+var POS = { long: "ロング", short: "ショート" };
+var TYPE = { limit: "指値", market: "成行", losscut: "強制決済" };
+
 function emptyNote(text) { return el("p", "empty", text); }
 
 function icon(kind, glyph) { return el("span", "icon-" + kind, glyph + " "); }

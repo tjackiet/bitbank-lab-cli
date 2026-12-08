@@ -2,12 +2,14 @@
 // 分けると「どの欄がいつ更新されたか」の整合を複数ファイルで保つことになるため、1 ファイルにまとめる。
 //
 // paper dashboard（ADR-011）のスナップショット。既存の paper コマンドの関数（assets / active-orders / pnl /
-// margin-status）を順に呼び、結果をそのまま束ねる。**数値はここで計算しない**（合算もしない）。画面に出る値は
+// margin-status / pnl-history / trade-history）を順に呼び、結果をそのまま束ねる。**数値はここで計算しない**（合算もしない）。画面に出る値は
 // すべてコマンドの出力そのもので、`bitbank paper pnl` などを打ったときと同じ数字になる。
 // 失敗した欄は前回の値を残し、error と updatedAt で古さを申告する（画面が空になって状況が分からなくなるのを避ける）。
 import type { PaperActiveOrder } from "../commands/paper/active-orders.js";
 import type { PaperAssetRow } from "../commands/paper/assets.js";
 import type { PaperPnlOutput } from "../commands/paper/pnl-format.js";
+import type { PaperPnlHistoryOutput } from "../commands/paper/pnl-history.js";
+import type { PaperTradeHistoryRow } from "../commands/paper/trade-history.js";
 import { sanitizeErrorMessage } from "../error-sanitize.js";
 import type { MarginStatusView } from "../paper-margin/status.js";
 import type { Result } from "../types.js";
@@ -18,6 +20,10 @@ type SectionData = {
   orders: PaperActiveOrder[];
   pnl: PaperPnlOutput;
   margin: MarginStatusView;
+  /** 日ごとの損益（paper pnl-history。ADR-012） */
+  history: PaperPnlHistoryOutput;
+  /** 約定（paper trade-history）。日ごとのグラフに印として置く */
+  trades: PaperTradeHistoryRow[];
 };
 type SectionKey = keyof SectionData;
 
@@ -74,6 +80,8 @@ export function createDashboardStore(opts: DashboardStoreOptions): DashboardStor
       orders: emptySection(),
       pnl: emptySection(),
       margin: emptySection(),
+      history: emptySection(),
+      trades: emptySection(),
     },
     series: [],
   };
@@ -102,6 +110,8 @@ export function createDashboardStore(opts: DashboardStoreOptions): DashboardStor
     const pnl = await update("pnl");
     if (pnl.success) pushPoint(snap, pnl.data, iso(), maxPoints);
     await update("margin");
+    await update("history");
+    await update("trades");
     snap.polledAt = iso();
   };
 

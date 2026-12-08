@@ -34,7 +34,9 @@
 - `bitbank paper pnl-history` を追加（[ADR-012](docs/adr/012-paper-pnl-history-daily-rebuild.md)）。現物の損益を、
   口座を作った時刻・その後の UTC 0 時（JST 9 時）ごと・今の各時点で返す。state の約定履歴から `paper pnl` と同じ
   計算で作り直し、各日の保有は前日の日足の終値で評価する（最後の点は ticker の last で、`paper pnl` と一致）。
-  保有ペアの日足が欠けた日は 0 円で評価せずに点を省き、`omitted` と `partial` で申告する。信用は含まない
+  保有ペアの日足が欠けた日は 0 円で評価せずに点を省き、`omitted` と `partial` で申告する。信用は含まない。
+  `paper dashboard` はこの推移を「日ごとの損益の推移（現物）」として出し、約定（`paper trade-history`）を
+  ▲（買い）・▼（売り）の印で重ねる。右端は直前の `paper pnl` と同じ ticker で評価するので、合計のタイルと一致する
 
 ### Changed
 
