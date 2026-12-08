@@ -1,8 +1,19 @@
-import { Script } from "node:vm";
+import { createContext, Script } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { PAGE_CSS } from "../../../paper-dashboard/page-css.js";
 import { PAGE_HTML } from "../../../paper-dashboard/page-html.js";
 import { PAGE_JS } from "../../../paper-dashboard/page-js.js";
+import { UTIL_JS } from "../../../paper-dashboard/page-js-util.js";
+
+// ブラウザ側の書式の補助（UTIL_JS）を vm で評価して関数を取り出す（document は呼ばれるまで参照しない）
+function loadUtil(): {
+  fmtPrice: (v: unknown, pair: string) => string;
+  fmtNum: (v: unknown) => string;
+} {
+  const ctx = createContext({});
+  new Script(UTIL_JS).runInContext(ctx);
+  return ctx as never;
+}
 
 describe("paper dashboard page", () => {
   it("ブラウザ側 JS は構文として正しい（TS の文字列に入れた素の JS をビルドせずに配るため）", () => {
@@ -32,6 +43,23 @@ describe("paper dashboard page", () => {
     expect(PAGE_HTML).toContain("実口座の損益ではありません");
     expect(PAGE_HTML).toContain("スリッページなし");
     expect(PAGE_HTML).toContain("閲覧専用");
+  });
+
+  it("JPY 建ての価格は小数 4 桁まで（平均取得単価の長い小数を出さず、刻みのある価格は丸めない）", () => {
+    const { fmtPrice } = loadUtil();
+    expect(fmtPrice(231153.66666666666, "eth_jpy")).toBe("231,153.6667");
+    expect(fmtPrice(7640415.000000001, "btc_jpy")).toBe("7,640,415");
+    // 刻みが小数 3〜4 桁のペア（xrp_jpy / trx_jpy 等）の価格はそのまま出る
+    expect(fmtPrice(85.123, "xrp_jpy")).toBe("85.123");
+    expect(fmtPrice(15.1234, "trx_jpy")).toBe("15.1234");
+    expect(fmtPrice(null, "btc_jpy")).toBe("—");
+  });
+
+  it("BTC 建ての価格は刻み（小数 8 桁）どおりに出す", () => {
+    const { fmtPrice, fmtNum } = loadUtil();
+    expect(fmtPrice(0.03123456, "eth_btc")).toBe("0.03123456");
+    // 数量は従来どおり 8 桁
+    expect(fmtNum(0.00012345)).toBe("0.00012345");
   });
 
   it("JS が使う CSS のクラス（系列色・メーター）が定義されている", () => {
