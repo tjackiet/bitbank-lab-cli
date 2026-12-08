@@ -72,7 +72,18 @@ describe("routeDashboard", () => {
   it("isAllowedHost は port まで一致を求める", () => {
     expect(isAllowedHost("localhost:8787", 8787)).toBe(true);
     expect(isAllowedHost("localhost", 8787)).toBe(false);
+    expect(isAllowedHost("127.0.0.1", 8787)).toBe(false);
     expect(isAllowedHost(undefined, 8787)).toBe(false);
+  });
+
+  it("port 80 のときだけ、ブラウザが既定ポートを省いた Host も通す", () => {
+    expect(isAllowedHost("127.0.0.1", 80)).toBe(true);
+    expect(isAllowedHost("localhost", 80)).toBe(true);
+    expect(isAllowedHost("127.0.0.1:80", 80)).toBe(true);
+    // 省略形を通すのはローカルの名前だけ（DNS rebinding 対策は 80 でも同じ）
+    expect(isAllowedHost("evil.example", 80)).toBe(false);
+    expect(isAllowedHost("evil.example:80", 80)).toBe(false);
+    expect(isAllowedHost("127.0.0.1:8787", 80)).toBe(false);
   });
 });
 

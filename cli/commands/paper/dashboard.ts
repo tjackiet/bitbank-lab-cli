@@ -21,6 +21,8 @@ export const DASHBOARD_DEFAULT_INTERVAL_SEC = 60;
 // 指値の約定・信用の判定は 1 分足で進むので、30 秒より細かく取り直しても値はほとんど変わらず API を叩く回数だけ増える
 export const DASHBOARD_MIN_INTERVAL_SEC = 30;
 export const DASHBOARD_MAX_INTERVAL_SEC = 3600;
+// setTimeout の上限（2^31-1 ms）。超えると Node は 1ms に丸めて即座に止まるので、入力の段階で弾く（約 24.8 日）
+export const DASHBOARD_MAX_DURATION_SEC = 2147483;
 
 const intFlag = (flag: string, min: number, max: number) => {
   const msg = `--${flag} must be an integer between ${min} and ${max}`;
@@ -31,14 +33,16 @@ const intFlag = (flag: string, min: number, max: number) => {
     .refine((n) => n >= min && n <= max, msg);
 };
 
+const DURATION_MSG = `--duration must be a positive number of seconds up to ${DASHBOARD_MAX_DURATION_SEC}`;
+
 const InputSchema = z.object({
   port: intFlag("port", 0, 65535).optional(),
   interval: intFlag("interval", DASHBOARD_MIN_INTERVAL_SEC, DASHBOARD_MAX_INTERVAL_SEC).optional(),
   duration: z
     .string()
-    .regex(/^\d+(\.\d+)?$/, "--duration must be a positive number of seconds")
+    .regex(/^\d+(\.\d+)?$/, DURATION_MSG)
     .transform(Number)
-    .refine((n) => n > 0, "--duration must be a positive number of seconds")
+    .refine((n) => n > 0 && n <= DASHBOARD_MAX_DURATION_SEC, DURATION_MSG)
     .optional(),
 });
 

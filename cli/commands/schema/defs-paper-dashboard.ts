@@ -3,6 +3,7 @@
 import {
   DASHBOARD_DEFAULT_INTERVAL_SEC,
   DASHBOARD_DEFAULT_PORT,
+  DASHBOARD_MAX_DURATION_SEC,
   DASHBOARD_MAX_INTERVAL_SEC,
   DASHBOARD_MIN_INTERVAL_SEC,
 } from "../paper/dashboard.js";
@@ -24,7 +25,10 @@ export const paperDashboardSchemas: Record<string, SchemaDef> = {
         { default: String(DASHBOARD_DEFAULT_INTERVAL_SEC) },
       ),
       // 停止条件を付けないと SIGINT まで動き続ける（エージェントが起動するなら付けるか、バックグラウンドで動かす）
-      duration: p("string", "Stop after N seconds (default: run until interrupted)"),
+      duration: p(
+        "string",
+        `Stop after N seconds, up to ${DASHBOARD_MAX_DURATION_SEC} (default: run until interrupted)`,
+      ),
     },
     output: {
       type: "object",

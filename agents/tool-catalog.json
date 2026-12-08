@@ -4458,7 +4458,7 @@
           },
           "duration": {
             "type": "string",
-            "description": "Stop after N seconds (default: run until interrupted)"
+            "description": "Stop after N seconds, up to 2147483 (default: run until interrupted)"
           }
         },
         "required": []

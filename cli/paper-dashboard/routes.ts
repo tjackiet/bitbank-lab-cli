@@ -1,7 +1,8 @@
 // paper dashboard（ADR-011）の HTTP の応答を決める純関数。ソケットを持たないので、テストから直接呼べる。
 // - 閲覧専用: GET / HEAD だけを受ける。発注・取り消しなど state を書き換える口は作らない
 // - Host ヘッダが 127.0.0.1:<port> / localhost:<port> 以外なら 403。外部のサイトが DNS rebinding で
-//   このサーバーを自分のオリジンに見せかけ、仮想口座の中身を読み出すのを防ぐ（127.0.0.1 で待ち受けるだけでは防げない）
+//   このサーバーを自分のオリジンに見せかけ、仮想口座の中身を読み出すのを防ぐ（127.0.0.1 で待ち受けるだけでは防げない）。
+//   port が 80 のときだけ、ブラウザが既定のポートを省いて送る 127.0.0.1 / localhost も通す
 // - CSP で、このサーバー自身の JS / CSS / API 以外を読ませない。どの応答もキャッシュさせない
 import { PAGE_CSS } from "./page-css.js";
 import { PAGE_HTML } from "./page-html.js";
@@ -61,9 +62,15 @@ export function routeDashboard(
   };
 }
 
+const LOCAL_NAMES = ["127.0.0.1", "localhost"];
+// http の既定ポート。URL 標準ではこのポートを書かないので、ブラウザは Host からも省く
+const HTTP_DEFAULT_PORT = 80;
+
 export function isAllowedHost(host: string | undefined, port: number): boolean {
   const h = (host ?? "").toLowerCase();
-  return h === `127.0.0.1:${port}` || h === `localhost:${port}`;
+  return LOCAL_NAMES.some(
+    (name) => h === `${name}:${port}` || (port === HTTP_DEFAULT_PORT && h === name),
+  );
 }
 
 function plain(status: number, body: string): DashboardResponse {
