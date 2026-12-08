@@ -20,6 +20,9 @@
   `package.json` の `overrides` で `engine.io-client` の中の `ws` だけを修正版 8.23.1 に差し替えた
   （同一メジャー内。8.23.1 は公開から 7 日以上）。`stream` / `watch` の挙動は変わらない。上流が修正版に
   追従したら `overrides` は外してよい
+- ただし `overrides` が効くのはこのリポジトリで `npm ci` / `npm install` したときだけで、npm から
+  `npm i -g bitbank-lab-cli` で入れた環境には届かない（`engine.io-client` の指定どおり `ws` 8.21.x が入り、脆弱なまま）。
+  利用者に修正版が届くのは、上流の `engine.io-client` が `ws` の許容範囲を 8.23 以上へ上げてからになる
 
 ### Added
 
@@ -39,6 +42,12 @@
 - `recipe-portfolio-review` が `portfolio` の信用の口座も取り、追証・不足金が出ていれば「要見直し」、信用の建玉が
   あるのに情報が取れなければ「判断保留」にするようにした（建玉の有無が分からなければ、現物だけを見た判断だと明記する）。
   分散の評価が現物だけを対象にしていることを明記し、信用の建玉があるペアはボラの確認の対象に含める
+
+### Fixed
+
+- `bitbank watch` の `--duration` / `--idle-timeout` / `--backoff-cap` に約 24.8 日（2147483 秒）を超える値を渡すと、
+  Node の setTimeout の上限（2^31-1 ms）を超えて 1ms に丸められ、`--duration` なら起動直後に `Stopped: duration` で
+  終了していた（終了コード 0）。上限を超える値は入力エラー（PARAM、終了コード 4）にした
 
 ## [0.7.0] - 2026-11-30
 
