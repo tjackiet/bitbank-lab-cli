@@ -7,7 +7,7 @@ description: |
   代表トリガー: 「BTC を仮想で買って」「ペーパー口座の残高見て」
   「ペーパーの損益見せて」「仮想口座リセットして」「仮想でショートして」
   「ペーパーで信用買いして」「ペーパーの保証金率見せて」
-  「ペーパーの損益をダッシュボードで常に見たい」
+  「ペーパーの損益をダッシュボードで常に見たい」「ペーパーの損益の推移を見せて」
   注意: 実発注（`bitbank trade ...`）は対象外。状態は
   `~/.bitbank/paper-state.json` にローカル保存される。
 compatibility: |
@@ -144,6 +144,23 @@ bitbank paper pnl --pair=btc_jpy --format=json --machine
 - JPY 建て（`*_jpy`）以外のペアは stderr に warning を出して計算から除外
 - `position == 0 && realizedPnl == 0` のペアは出力されない。`realizedPnl`
   が非ゼロなら position 0 でも残る
+
+#### 日ごとの損益の推移
+
+「いつからどれだけ減った？」「損益の推移を見せて」には `paper pnl-history` を使う
+（[ADR-012](../../docs/adr/012-paper-pnl-history-daily-rebuild.md)）。
+
+```bash
+bitbank paper pnl-history --format=json --machine
+bitbank paper pnl-history --pair=btc_jpy --format=json --machine
+```
+
+- `points` は古い順。`kind` が `start`（口座を作った時刻。0）・`close`（UTC 0 時 = JST 9 時。前日の日足の
+  終値で評価）・`live`（今。ticker の last）。最後の点は `paper pnl` の `total` と同じ計算
+- 計算は `paper pnl` と同じ（各時点までの約定だけを使う）。Skill 側で日ごとの損益を計算し直さない
+- **現物の JPY ペアだけ。** 信用の損益は含まない（`paper pnl` の `margin` を見る）
+- `partial: true` なら、保有ペアの日足が欠けた日の点が省かれている。`omitted` の理由をそのまま伝える
+- 時刻は UTC の ISO 8601。ユーザーに見せるときは JST に直す（`2026-12-08T00:00:00.000Z` は 12/8 9:00）
 
 ### Step 6: 指値のキャンセル
 

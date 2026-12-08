@@ -3,7 +3,7 @@
   "cli_version": "0.0.0-dev",
   "generator": "scripts/gen-agents-catalog.ts",
   "description": "Machine-readable command catalog for the bitbank CLI. Generated from cli/commands/schema (ALL_SCHEMAS) + trade confirm-guard (CONFIRM_PHRASES). `command` is the full invocation path: subcommand groups (trade / tax / paper / profile) are spelled `<group> <name>`, everything else is a bare name. `dangerous: true` marks fund-affecting trade commands that require --execute together with --confirm=<confirm>; paper and profile touch no real funds, so their --confirm flags (paper reset, profile remove) are plain required booleans declared in `params` and are not dangerous. A param with `positional: true` is passed as a bare argument, not a flag. Do not edit by hand — run `npx tsx scripts/gen-agents-catalog.ts`.",
-  "command_count": 54,
+  "command_count": 55,
   "dangerous_count": 6,
   "commands": [
     {
@@ -4433,6 +4433,92 @@
           "assumptions": {
             "type": "object",
             "description": "Values the paper margin cannot read from the public API: published-rule constants fixed at init, the valuation price assumption (ticker last) and collateral scope (JPY only), with the source"
+          }
+        }
+      }
+    },
+    {
+      "command": "paper pnl-history",
+      "category": "paper",
+      "auth_required": false,
+      "description": "Show paper spot P&L at each day (00:00 UTC), rebuilt from fills and 1day closes",
+      "dangerous": false,
+      "params": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "type": "string",
+            "description": "Rebuild a single JPY pair (default: every JPY pair traded)"
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "description": "Spot P&L points, oldest first. The same calculation as paper pnl, given only the fills up to each point. partial is true when a point was omitted (a held pair had no 1day candle for that day)",
+        "properties": {
+          "interval": {
+            "type": "string",
+            "enum": [
+              "1day"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "close",
+                    "live"
+                  ],
+                  "description": "start = account creation (no fills yet), close = 00:00 UTC valued at the previous day's 1day close, live = now valued at ticker last"
+                },
+                "realizedPnl": {
+                  "type": "number"
+                },
+                "unrealizedPnl": {
+                  "type": "number"
+                },
+                "totalPnl": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "omitted": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "assumptions": {
+            "type": "object",
+            "properties": {
+              "boundary": {
+                "type": "string"
+              },
+              "valuation": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              }
+            }
           }
         }
       }

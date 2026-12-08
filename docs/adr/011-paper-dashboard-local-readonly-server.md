@@ -93,3 +93,5 @@ state に推移を書くと、スキーマの版上げ・移行と、全 paper �
 - state を共有するので、別のターミナルで paper のコマンドを打てば次の取得で画面に反映される
   （lock は [ADR-003](003-paper-profiles-lock-strategy.md) のとおり）
 - 残る宿題: 人に見せるための静的な書き出し（`--snapshot` 案）、ブラウザの自動起動（`--open` 案）
+- **決定 2 の表示するコマンドは [ADR-012](012-paper-pnl-history-daily-rebuild.md) で増えた。** `paper pnl-history`
+  （日ごとの損益）と `paper trade-history`（約定の印）の出力も表示する。画面で計算しない原則は変わらない

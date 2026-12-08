@@ -77,7 +77,7 @@ export async function paperPnl(args: PaperPnlArgs = {}): Promise<Result<PaperPnl
   return withStatePath({ success: true, data }, path);
 }
 
-async function defaultFetchTicker(pair: string): Promise<Result<number>> {
+export async function defaultFetchTicker(pair: string): Promise<Result<number>> {
   const r = await ticker({ pair });
   if (!r.success) return r;
   if (!r.data.last) return { success: false, error: "ticker has no last" };

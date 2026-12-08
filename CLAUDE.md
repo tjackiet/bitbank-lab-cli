@@ -20,7 +20,7 @@ npx tsx cli/index.ts    # CLI 実行
   のため、ローカル状態（`~/.bitbank/paper-state.json`）を読み書きする。
   これは **public エンドポイントのみ**を叩く読み取り専用の sim であり、
   private/trade エンドポイントは絶対に叩かない。実際に使うのは ticker・
-  candlestick（指値約定の判定）・pairs（発注量の検証）の 3 つ。
+  candlestick（指値約定の判定・日ごとの損益の評価）・pairs（発注量の検証）の 3 つ。
   信用（新規建て・返済・保証金率・利息・追証・強制決済）のシミュレーションも含む
   （[ADR-010](docs/adr/010-paper-margin-simulation.md)）。計算本体は `cli/paper-margin/`。
   public のみの境界は不変で、信用のパラメータ（手数料率・利息率・リスク想定比率）も pairs から取る。
@@ -28,6 +28,8 @@ npx tsx cli/index.ts    # CLI 実行
   利息の境界（JST 0 時）と追証の基準時（JST 15 時）は「JST は表示用のみ」規約の例外（`cli/date-utils.ts`）。
   `paper dashboard`（[ADR-011](docs/adr/011-paper-dashboard-local-readonly-server.md)）は 127.0.0.1 だけで待ち受ける
   閲覧専用のローカルダッシュボードで、既存の paper コマンドの出力をそのまま表示する（計算・合算しない）。本体は `cli/paper-dashboard/`
+  `paper pnl-history`（[ADR-012](docs/adr/012-paper-pnl-history-daily-rebuild.md)）は約定履歴と日足の終値から現物の損益を
+  UTC 0 時ごとに作り直す。計算は `paper pnl` と同じ `computePnl` で、本体は `cli/paper-pnl-history.ts`
 - **例外: `tax` サブコマンド**（[ADR-004](docs/adr/004-tax-logic-in-cli-exception.md)）は
   税務・会計データ整形のため CLI 内で損益計算を行う。税務は「間違えられない」領域で、
   LLM に計算させられないための例外。**private GET のみで POST は絶対に叩かない**。

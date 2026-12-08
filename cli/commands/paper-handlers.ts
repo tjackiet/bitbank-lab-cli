@@ -1,3 +1,4 @@
+import { output } from "../output.js";
 import type { CommandEntry } from "./handler-types.js";
 import { bool, str, valStr } from "./handler-types.js";
 import { handler } from "./make-handler.js";
@@ -8,6 +9,19 @@ const pnlHandler: CommandEntry["handler"] = async (_a, values, format) => {
   const { paperPnl, formatPnl } = await import("./paper/pnl.js");
   const r = await paperPnl({ pair: valStr(values, "pair") });
   formatPnl(r, format, values.raw === true, values.machine === true);
+};
+
+// 表と CSV は points の行だけを出す（omitted は警告として stderr に。JSON と --machine は全部）
+const pnlHistoryHandler: CommandEntry["handler"] = async (_a, values, format) => {
+  const { paperPnlHistory } = await import("./paper/pnl-history.js");
+  const r = await paperPnlHistory({ pair: valStr(values, "pair") });
+  const machine = values.machine === true;
+  if (!r.success || format === "json" || machine) {
+    output(r, format, values.raw === true, machine);
+    return;
+  }
+  for (const o of r.data.omitted) process.stderr.write(`Warning: omitted ${o.at}: ${o.reason}\n`);
+  output({ ...r, data: r.data.points }, format, values.raw === true, false);
 };
 
 export const paperCommands: Record<string, CommandEntry> = {
@@ -75,6 +89,11 @@ export const paperCommands: Record<string, CommandEntry> = {
     description: "Show paper trading P&L (realized + unrealized, per pair + total)",
     options: { pair: str },
     handler: pnlHandler,
+  },
+  "pnl-history": {
+    description: "Show paper spot P&L at each day (00:00 UTC), rebuilt from fills and 1day closes",
+    options: { pair: str },
+    handler: pnlHistoryHandler,
   },
   ...paperMarginCommands,
   ...paperDashboardCommands,

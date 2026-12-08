@@ -126,6 +126,17 @@ export function nextBoundaryMs(type: string, ts: number): number {
   return Date.UTC(m === 11 ? y + 1 : y, m === 11 ? 0 : m + 1, 1);
 }
 
+/**
+ * UTC 0 時ちょうどの時刻のうち、開区間 (fromMs, toMs) に入るものを古い順に返す。日足の境界と同じ。
+ * paper pnl-history（ADR-012）の日ごとの時点に使う。ホスト TZ に依存しない（epoch の算術だけ）。
+ */
+export function utcMidnightsBetween(fromMs: number, toMs: number): number[] {
+  const day = STEP_MS_PER_TYPE["1day"];
+  const out: number[] = [];
+  for (let t = Math.floor(fromMs / day) * day + day; t < toMs; t += day) out.push(t);
+  return out;
+}
+
 // --- 税務用の JST 年境界（ADR-004 の例外）---
 // 通常 CLI は日付境界を UTC 固定で扱う（上記）。ただし確定申告の対象「年分」は
 // JST の 1/1〜12/31 で区切られるため、税務集計だけは JST 基準の年判定を使う。

@@ -31,6 +31,10 @@
   追証 / 強制決済のしきい値・残高・未約定の注文をブラウザで常時表示する。`--interval` 秒（既定 60、30〜3600）ごとに
   `paper assets` / `active-orders` / `pnl` / `margin-status` を呼び直し、その出力をそのまま表示する（画面側では計算しない）。
   Host ヘッダの検査（DNS rebinding 対策）と CSP 付き。依存は増やさない（`node:http` のみ）
+- `bitbank paper pnl-history` を追加（[ADR-012](docs/adr/012-paper-pnl-history-daily-rebuild.md)）。現物の損益を、
+  口座を作った時刻・その後の UTC 0 時（JST 9 時）ごと・今の各時点で返す。state の約定履歴から `paper pnl` と同じ
+  計算で作り直し、各日の保有は前日の日足の終値で評価する（最後の点は ticker の last で、`paper pnl` と一致）。
+  保有ペアの日足が欠けた日は 0 円で評価せずに点を省き、`omitted` と `partial` で申告する。信用は含まない
 
 ### Changed
 

@@ -301,6 +301,7 @@ Trade コマンドは `bitbank trade <subcommand>` の形で呼び出します�
 | `paper tick` | 直前 tick 以降の 1m 足で指値 fill を解決 | `paper tick` |
 | `paper trade-history` | 仮想約定履歴 | `paper trade-history` |
 | `paper pnl` | 損益サマリ（realized + unrealized、ペア別 + 合計。信用があれば `margin` 欄） | `paper pnl --pair=btc_jpy` |
+| `paper pnl-history` | 現物の損益を日ごと（UTC 0 時 = JST 9 時）に作り直した推移。各日は前日の日足の終値で評価し、最後の点は今の値 | `paper pnl-history --format=table` |
 | `paper create-margin-order` (market) | 信用の新規建て / 返済を last で即時約定 | `paper create-margin-order --pair=btc_jpy --side=buy --position-side=long --intent=open --type=market --amount=0.01` |
 | `paper create-margin-order` (limit) | 信用の指値を積む（約定は lazy tick） | `paper create-margin-order --pair=btc_jpy --side=sell --position-side=long --intent=close --type=limit --price=11000000 --amount=0.01` |
 | `paper margin-status` | 信用の口座状態（保証金率・維持必要保証金・新規建て可能額、`thresholds` / `assumptions`） | `paper margin-status` |
