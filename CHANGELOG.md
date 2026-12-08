@@ -20,6 +20,9 @@
   `package.json` の `overrides` で `engine.io-client` の中の `ws` だけを修正版 8.23.1 に差し替えた
   （同一メジャー内。8.23.1 は公開から 7 日以上）。`stream` / `watch` の挙動は変わらない。上流が修正版に
   追従したら `overrides` は外してよい
+- ただし `overrides` が効くのはこのリポジトリで `npm ci` / `npm install` したときだけで、npm から
+  `npm i -g bitbank-lab-cli` で入れた環境には届かない（`engine.io-client` の指定どおり `ws` 8.21.x が入り、脆弱なまま）。
+  利用者に修正版が届くのは、上流の `engine.io-client` が `ws` の許容範囲を 8.23 以上へ上げてからになる
 
 ### Added
 
