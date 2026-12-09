@@ -48,6 +48,9 @@
   なお legacy env vars（`BITBANK_API_KEY` / `BITBANK_API_SECRET`）で運用していた環境で初めて profile を登録すると、
   解決優先度（default profile → legacy env vars）により以後はその profile が使われる
 - `bitbank profile add` の出力に `keyMasked`（登録したキーの末尾 4 文字）と `fromEnv`（環境変数から採った変数名）を足した
+- `tax-report` skill の「前提: 認証」を、登録済みの profile の確認 → 環境変数の有無の確認（値は表示しない）→
+  ユーザーの端末での `bitbank profile add tax` → `keyMasked` の照合、の手順にした。既に default（bot 用のキー等）が
+  あるときは `--default` を付けず、tax コマンドに `--profile=tax` を付ける
 
 ### Fixed
 

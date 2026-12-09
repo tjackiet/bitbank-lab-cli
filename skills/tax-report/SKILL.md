@@ -65,13 +65,43 @@ metadata:
 
 ## 前提: 認証
 
-read-only の API キーを profile に登録する（詳細は
-`_shared/references/cli-conventions.md` の「認証」）。
+read-only の API キーを profile `tax` に登録して使う（仕組みは
+`_shared/references/cli-conventions.md` の「認証」、登録の詳細は `profile-management` skill）。
 
-```bash
-bitbank profile add tax     # secret は対話 hidden 入力
-bitbank tax reconcile --format=json --machine
-```
+1. 登録済みの profile と default を確かめる（`default: true` が付いているのが default）
+
+   ```bash
+   bitbank profile list --format=json --machine
+   ```
+
+2. `tax` が無ければ、登録の前に env の有無を**値を表示せずに**確かめる
+
+   ```bash
+   [ -n "${BITBANK_API_KEY:-}" ] && echo "BITBANK_API_KEY is set"
+   [ -n "${BITBANK_API_SECRET:-}" ] && echo "BITBANK_API_SECRET is set"
+   ```
+
+   設定されていれば、登録時に「その値を登録するか」と聞かれることを先に伝える。
+   そのキーが tax 用の read-only キーでなければ No（既定）を選び、key / secret を入力してもらう
+
+3. 登録は**ユーザー自身の端末**で実行してもらう（secret は hidden 入力。チャットに貼らせない）
+
+   ```bash
+   bitbank profile add tax
+   ```
+
+   - profile が 1 件も無ければ `tax` が自動で default になる
+   - 既に default がある（bot 用のキー等）なら `--default` は付けない。default を切り替えると、
+     `--profile` なしで動いている bot や他のコマンドが使うキーも変わる
+   - 出力の `keyMasked`（キーの末尾 4 文字）が発行した read-only キーと一致するかを
+     ユーザーに確かめてもらう
+
+4. `tax` が default でなければ、以降の tax コマンドすべてに `--profile=tax` を付ける
+   （本文の例では省略している）
+
+   ```bash
+   bitbank tax reconcile --profile=tax --format=json --machine
+   ```
 
 ## 実行フロー
 
