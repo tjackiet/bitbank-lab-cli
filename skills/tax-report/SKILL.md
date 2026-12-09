@@ -99,11 +99,14 @@ read-only の API キーを profile `tax` に登録して使う（仕組みは
      優先されるため、同じ `profiles.json` を読む bot はすべて以後その profile のキーを使う
      （`tax` なら read-only で取引が失敗し、別の bot のキーなら別口座で取引しかねない）。
      該当する bot があれば、`tax` を登録する前に次をユーザーにやってもらう
+     - 該当する bot をすべて止める（最初の profile を登録した瞬間から default が env より優先されるので、
+       動かしたままだと起動設定を変えるまでの間に別の bot のキーで取引しかねない）
      - bot ごとに、そのキーを profile として登録する（`bitbank profile add <bot 名>`）
      - 各 bot の起動設定に `BITBANK_PROFILE=<bot 名>`（または `--profile=<bot 名>`）を足す。
        bot が 1 つだけなら、そのキーを最初に登録すれば default になるので起動設定は変えなくてよい
+     - 各 bot の設定を確かめてから再開する
 
-     bot の起動設定はユーザー自身に変えてもらう。終わったことを確かめてから `tax` を登録する
+     bot の停止・起動設定の変更・再開はユーザー自身に行ってもらう。終わったことを確かめてから `tax` を登録する
 
 4. 登録は**ユーザー自身の端末**で実行してもらう（secret は hidden 入力。チャットに貼らせない）
 
@@ -121,11 +124,15 @@ read-only の API キーを profile `tax` に登録して使う（仕組みは
    （`--profile=tax` は登録されているキーで取得するので、別口座の参考データを出しかねない）。
    上書きのコマンドは無いので、消してから正しいキーで登録し直す
 
-   - **消す前に**、`tax` が default か（手順 1 の `default: true`）を見る。default なら、`--profile` も
-     `BITBANK_PROFILE` も付けずに動いている bot やスクリプトがそのキーを使っていないかをユーザーに確かめる。
-     消すと default が空になり（`remove` の出力に `defaultCleared: true`）、それらは env のキーに切り替わる
-     （env も無ければエラー）。`BITBANK_PROFILE` を設定しているものはその profile を使うので影響しない
-     （指定先の profile が無ければ env には落ちずエラーになる）
+   - **消す前に**、今の `tax` のキーを使っている bot やスクリプトが無いかをユーザーに確かめる。
+     あれば先に止めるか、別の profile に移してもらう
+     - `BITBANK_PROFILE=tax` や `--profile=tax` で `tax` を指定しているもの（default かどうかに関係ない）。
+       消している間は profile が見つからずエラーになり（env には落ちない）、登録し直すと新しい
+       read-only キーに変わる
+     - `tax` が default（手順 1 の `default: true`）なら、`--profile` も `BITBANK_PROFILE` も付けずに
+       動いているもの。消すと default が空になり（`remove` の出力に `defaultCleared: true`）、
+       env のキーに切り替わる（env も無ければエラー）。別の profile を `BITBANK_PROFILE` で指定している
+       ものは影響しない
    - 消して登録し直すのはユーザー自身の端末で行う
 
      ```bash
