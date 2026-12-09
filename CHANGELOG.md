@@ -49,8 +49,11 @@
   解決優先度（default profile → legacy env vars）により以後はその profile が使われる
 - `bitbank profile add` の出力に `keyMasked`（登録したキーの末尾 4 文字）と `fromEnv`（環境変数から採った変数名）を足した
 - `tax-report` skill の「前提: 認証」を、登録済みの profile の確認 → 環境変数の有無の確認（値は表示しない）→
-  ユーザーの端末での `bitbank profile add tax` → `keyMasked` の照合、の手順にした。既に default（bot 用のキー等）が
-  あるときは `--default` を付けず、tax コマンドに `--profile=tax` を付ける
+  ユーザーの端末での `bitbank profile add tax` → `keyMasked` の照合、の手順にした。`tax` が登録済みなら登録せず
+  `bitbank profile show tax` の `keyMasked` で照合する。profile が 1 件も無いときは、環境変数のキーで動く bot が
+  最初の profile（自動で default）に切り替わってしまうため、先に bot のキーを別の profile として登録するよう案内する。
+  既に default（bot 用のキー等）があるときは `--default` を付けない。tax コマンドの例はすべて `--profile=tax` 付きにした
+  （`BITBANK_PROFILE` は default より優先されるので、`tax` が default でも付ける）
 
 ### Fixed
 
