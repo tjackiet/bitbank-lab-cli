@@ -73,7 +73,10 @@ bitbank profile add sub --description="サブ口座 read-only" --format=json
 
 **重要:** モデルからは絶対に `--api-secret=...` のような flag を作らない
 （そんな flag は実装されていない）。`BITBANK_API_KEY` / `BITBANK_API_SECRET`
-env vars が事前に export されていれば対話プロンプトはスキップされる。
+env vars が事前に export されていると、対話端末では「その値を登録するか」を確認される
+（既定は No。No なら key / secret の入力に進む）。非対話（CI・パイプ）では確認せずに env を
+使い、その旨を stderr に出す。登録結果の `keyMasked`（末尾 4 文字）と `fromEnv`
+（env から採った変数名）を見て、意図したキーが登録されたかをユーザーに確かめてもらう。
 インライン env 代入（`BITBANK_API_SECRET=xxx bitbank profile add ...`）は
 shell 履歴に残るため作らず、ユーザーがチャットに secret を貼ってきた場合も
 その値をコマンド行には使わず、hidden プロンプトでの入力を案内する

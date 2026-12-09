@@ -18,7 +18,16 @@ export const profileSchemas: Record<string, SchemaDef> = {
       ),
     },
     // key/secret は flag 受け禁止（shell 履歴に残るため）。env か対話 hidden 入力のみ。
-    output: { type: "object", properties: { added: s, default: b, description: s } },
+    output: {
+      type: "object",
+      properties: {
+        added: s,
+        default: b,
+        keyMasked: s,
+        fromEnv: { type: "array", items: s },
+        description: s,
+      },
+    },
   },
   list: {
     category: "profile",

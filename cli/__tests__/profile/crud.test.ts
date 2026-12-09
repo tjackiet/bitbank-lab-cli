@@ -58,7 +58,7 @@ describe("profile CRUD", () => {
     expect(file.profiles.main.secret).toBe("s1");
   });
 
-  it("add: reads key/secret from env when set (no prompt)", async () => {
+  it("add: reads key/secret from env when non-interactive (no prompt)", async () => {
     process.env.BITBANK_API_KEY = "envKey";
     process.env.BITBANK_API_SECRET = "envSecret";
     let promptCalled = false;
@@ -74,6 +74,7 @@ describe("profile CRUD", () => {
           return "";
         },
       },
+      false, // 非対話（CI・パイプ）。対話時の確認は add-env.test.ts
     );
     expect(r.success).toBe(true);
     expect(promptCalled).toBe(false);

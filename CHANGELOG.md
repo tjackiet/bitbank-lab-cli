@@ -47,8 +47,14 @@
   登録してください」と返っていた。2 件目以降は従来どおり `--default` を付けたときだけ切り替わる。
   なお legacy env vars（`BITBANK_API_KEY` / `BITBANK_API_SECRET`）で運用していた環境で初めて profile を登録すると、
   解決優先度（default profile → legacy env vars）により以後はその profile が使われる
+- `bitbank profile add` の出力に `keyMasked`（登録したキーの末尾 4 文字）と `fromEnv`（環境変数から採った変数名）を足した
 
 ### Fixed
+
+- `bitbank profile add` が、`BITBANK_API_KEY` / `BITBANK_API_SECRET` が設定されていると何も聞かずにその値を登録していた。
+  bot 用のキーを export したまま別のキー（read-only 等）を登録しようとすると、意図しないキーが黙って登録される。
+  対話端末では環境変数の値を登録してよいか確認するようにした（既定は No で、No なら key / secret の入力に進む）。
+  非対話（CI・パイプ）では従来どおり環境変数を使い、その旨を stderr に出す。空の環境変数は未設定として扱う
 
 - プロファイルは登録済みで default だけが無い（または削除済みのプロファイルを指している）状態で private コマンドを
   実行すると、プロファイルの新規登録を促すエラーが出ていた。登録済みのプロファイル名を挙げ、

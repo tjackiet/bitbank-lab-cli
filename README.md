@@ -174,9 +174,12 @@ Public API（ticker / candles 等）だけ使うなら不要です。
 
 ```bash
 bitbank profile add main
-# API key を貼り付け（または BITBANK_API_KEY env から自動採用）
+# API key を貼り付け（BITBANK_API_KEY / BITBANK_API_SECRET が設定済みなら、それを登録するか確認される。既定は No）
 # API secret は対話で hidden 入力（画面に出ない）
 ```
+
+環境変数 `BITBANK_API_KEY` / `BITBANK_API_SECRET` が設定されていると、その値を登録してよいか確認されます（既定は No で、No なら入力に進みます）。非対話（CI・パイプ）では確認できないため、環境変数をそのまま使い、その旨を stderr に出します。
+登録結果の `keyMasked`（キーの末尾 4 文字）と `fromEnv`（環境変数から採った変数名。入力した場合は空）で、意図したキーが登録されたかを確かめられます。
 
 最初に登録したプロファイルは自動で default になります。2 件目以降は `--default` を付けたときだけ default が切り替わります（既存の default は変わりません）。
 

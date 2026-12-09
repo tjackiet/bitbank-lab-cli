@@ -33,7 +33,7 @@ CLI 側では強制できない。CLI は受け取ったキーを安全に保管
 ```bash
 # bitbank の管理画面で read-only 権限の API キーを発行してから登録する
 bitbank profile add readonly
-# API key を貼り付け（または BITBANK_API_KEY env から自動採用）
+# API key を貼り付け（BITBANK_API_KEY / BITBANK_API_SECRET が設定済みなら、それを登録するか確認される。既定は No）
 # API secret は対話で hidden 入力（画面に出ない）
 
 bitbank profile list                 # 登録確認（secret は出ない）

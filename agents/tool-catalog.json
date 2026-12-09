@@ -4513,6 +4513,15 @@
           "default": {
             "type": "boolean"
           },
+          "keyMasked": {
+            "type": "string"
+          },
+          "fromEnv": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "description": {
             "type": "string"
           }
