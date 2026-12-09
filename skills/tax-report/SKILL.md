@@ -107,6 +107,9 @@ read-only の API キーを profile `tax` に登録して使う（仕組みは
      - 各 bot の設定を確かめてから再開する
 
      bot の停止・起動設定の変更・再開はユーザー自身に行ってもらう。終わったことを確かめてから `tax` を登録する
+   - `--profile=tax` を既に使っている bot やスクリプト（作業ディレクトリの `.env.tax` を読む旧来の設定）が
+     無いかをユーザーに確かめる。`--profile` は `profiles.json` を `.env.<名前>` より先に見るので、`tax` を
+     登録するとそれらは登録した read-only キーに切り替わる。あれば先に止めるか、別の名前に移してもらう
 
 4. 登録は**ユーザー自身の端末**で実行してもらう（secret は hidden 入力。チャットに貼らせない）
 
@@ -127,8 +130,9 @@ read-only の API キーを profile `tax` に登録して使う（仕組みは
    - **消す前に**、今の `tax` のキーを使っている bot やスクリプトが無いかをユーザーに確かめる。
      あれば先に止めるか、別の profile に移してもらう
      - `BITBANK_PROFILE=tax` や `--profile=tax` で `tax` を指定しているもの（default かどうかに関係ない）。
-       消している間は profile が見つからずエラーになり（env には落ちない）、登録し直すと新しい
-       read-only キーに変わる
+       消している間、`BITBANK_PROFILE=tax` はエラーになる（env には落ちない）。`--profile=tax` は
+       作業ディレクトリに `.env.tax` があればそのキーを使い、無ければエラーになる。どちらも登録し直すと
+       新しい read-only キーに変わる
      - `tax` が default（手順 1 の `default: true`）なら、`--profile` も `BITBANK_PROFILE` も付けずに
        動いているもの。消すと default が空になり（`remove` の出力に `defaultCleared: true`）、
        env のキーに切り替わる（env も無ければエラー）。別の profile を `BITBANK_PROFILE` で指定している

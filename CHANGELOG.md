@@ -54,6 +54,7 @@
   で登録し直す（消す前に、`tax` を指定している bot と、`tax` が default ならそれを使う bot への影響を確かめる。`tax` を default に戻す必要は無い）。profile が 1 件も無いときは、環境変数のキーで動く bot が
   最初の profile（自動で default）に切り替わってしまうため、bot を止めてから bot ごとのキーを profile として登録し、各 bot に
   `BITBANK_PROFILE` / `--profile` を設定するよう案内する（bot が 1 つならそのキーを最初に登録すれば足りる）。
+  `.env.tax` を読む `--profile=tax` の bot も、`tax` を登録すると切り替わるため登録前に確かめる。
   既に default（bot 用のキー等）があるときは `--default` を付けない。tax コマンドの例はすべて `--profile=tax` 付きにした
   （`BITBANK_PROFILE` は default より優先されるので、`tax` が default でも付ける）
 
