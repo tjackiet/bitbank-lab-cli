@@ -101,7 +101,7 @@ read-only の API キーを profile `tax` に登録して使う（仕組みは
      該当する bot があれば、`tax` を登録する前に次をユーザーにやってもらう
      - 該当する bot をすべて止める（最初の profile を登録した瞬間から default が env より優先されるので、
        動かしたままだと起動設定を変えるまでの間に別の bot のキーで取引しかねない）
-     - bot ごとに、そのキーを profile として登録する（`bitbank profile add <bot 名>`）
+     - bot ごとに、そのキーを profile として登録する（`bitbank profile add <bot 名>`）。`<bot 名>` に `tax` は使わない（`tax` は read-only キー用）
      - 各 bot の起動設定に `BITBANK_PROFILE=<bot 名>`（または `--profile=<bot 名>`）を足す。
        bot が 1 つだけなら、そのキーを最初に登録すれば default になるので起動設定は変えなくてよい
      - 各 bot の設定を確かめてから再開する
