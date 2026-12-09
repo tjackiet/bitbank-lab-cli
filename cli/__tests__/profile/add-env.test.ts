@@ -103,6 +103,17 @@ describe("profile add: credentials from env", () => {
     expect(notice).not.toContain("envSecretBBBB");
   });
 
+  it("an empty API key is rejected before the secret is asked for", async () => {
+    delete process.env.BITBANK_API_KEY;
+    delete process.env.BITBANK_API_SECRET;
+    const { asked, prompts } = recordingPrompts([""]);
+    const r = await profileAdd({ name: "tax" }, prompts, true);
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error).toBe("API key is required");
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toContain("API key");
+  });
+
   it("empty env values count as unset: no confirmation, straight to the prompts", async () => {
     process.env.BITBANK_API_KEY = "";
     process.env.BITBANK_API_SECRET = "";

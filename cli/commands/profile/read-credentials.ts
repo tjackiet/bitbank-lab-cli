@@ -49,6 +49,9 @@ export async function readCredentials(
 
   const apiKey =
     (useEnv ? envKey : undefined) ?? (await prompts.readVisible(`API key for "${name}": `));
+  // 空のキーは profileAdd が「API key is required」で拒否する。secret を入力させてから
+  // 拒否すると入力が無駄になるので、secret を聞く前にここで返す
+  if (!apiKey) return { credentials: { apiKey, apiSecret: "" }, fromEnv: [] };
   const apiSecret =
     (useEnv ? envSecret : undefined) ?? (await prompts.readHidden(`API secret for "${name}": `));
   return { credentials: { apiKey, apiSecret }, fromEnv: useEnv ? present : [] };
