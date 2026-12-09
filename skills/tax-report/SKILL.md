@@ -119,17 +119,25 @@ read-only の API キーを profile `tax` に登録して使う（仕組みは
 
    **キーが一致しないとき**（手順 2・4 共通）: 手順 5 へ進まず、tax コマンドを実行しない
    （`--profile=tax` は登録されているキーで取得するので、別口座の参考データを出しかねない）。
-   上書きのコマンドは無いので、ユーザー自身の端末で消してから正しいキーで登録し直してもらう
+   上書きのコマンドは無いので、消してから正しいキーで登録し直す
 
-   ```bash
-   bitbank profile remove tax --confirm
-   bitbank profile add tax
-   ```
+   - **消す前に**、`tax` が default か（手順 1 の `default: true`）を見る。default なら、`--profile` も
+     `BITBANK_PROFILE` も付けずに動いている bot やスクリプトがそのキーを使っていないかをユーザーに確かめる。
+     消すと default が空になり（`remove` の出力に `defaultCleared: true`）、それらは env のキーに切り替わる
+     （env も無ければエラー）。`BITBANK_PROFILE` を設定しているものはその profile を使うので影響しない
+     （指定先の profile が無ければ env には落ちずエラーになる）
+   - 消して登録し直すのはユーザー自身の端末で行う
 
-   `remove` の出力が `defaultCleared: true` なら、`tax` が default だったので default が空になっている。
-   `--profile` なしのコマンドは env のキーを使うか、env も無ければエラーになる。元の状態に戻すなら
-   `bitbank profile set-default tax`（登録し直した `tax` は、profile がそれ 1 件のときだけ自動で default になる）。
-   登録し直したら `keyMasked` をもう一度照合する
+     ```bash
+     bitbank profile remove tax --confirm
+     bitbank profile add tax
+     ```
+
+   - 登録し直したら `keyMasked` をもう一度照合する
+   - default を何にするかはユーザーに決めてもらう（`bitbank profile set-default <name>`）。tax コマンドは
+     常に `--profile=tax` を付けるので、`tax` を default に戻す必要はない。戻すと、default を使っている
+     bot やスクリプトのキーも `tax` に変わる（profile が `tax` 1 件だけなら、登録し直した時点で自動で
+     default に戻る）
 
 5. tax コマンドには、`tax` が default かどうかにかかわらず**常に `--profile=tax` を付ける**。
    `BITBANK_PROFILE` が設定されていると default より優先され、付けないと別のキーで取得してしまう。
