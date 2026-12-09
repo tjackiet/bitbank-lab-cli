@@ -4499,7 +4499,7 @@
           },
           "default": {
             "type": "boolean",
-            "description": "Also make this the default profile"
+            "description": "Also make this the default profile (the first profile added becomes the default automatically)"
           }
         },
         "required": []
@@ -4512,6 +4512,15 @@
           },
           "default": {
             "type": "boolean"
+          },
+          "keyMasked": {
+            "type": "string"
+          },
+          "fromEnv": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "description": {
             "type": "string"
