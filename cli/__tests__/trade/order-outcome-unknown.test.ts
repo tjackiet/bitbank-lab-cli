@@ -123,6 +123,21 @@ describe.each(COMMANDS)("%s: outcome-unknown guidance", (_name, run) => {
     expect(String(stderr.mock.calls[0][0])).toContain(ORDER_OUTCOME_UNKNOWN_HINT);
   });
 
+  // 出力時の再サニタイズは「token=」の後ろを値としてマスクする。案内がその値に巻き込まれないこと
+  it.each([
+    "token=",
+    "nonce:",
+    "token= ",
+  ])("keeps the hint after an error ending in %j", async (tail) => {
+    const r = await run(rejects(new Error(`proxy error ${tail}`)));
+    const out = captureStdout();
+    machineOutput(r);
+    out.restore();
+    const { error } = JSON.parse(out.read());
+    expect(error).toMatch(/^proxy error /);
+    expect(error.endsWith(ORDER_OUTCOME_UNKNOWN_HINT)).toBe(true);
+  });
+
   it("names both commands to check with", () => {
     expect(ORDER_OUTCOME_UNKNOWN_HINT).toContain("bitbank active-orders");
     expect(ORDER_OUTCOME_UNKNOWN_HINT).toContain("bitbank trade-history");

@@ -13,7 +13,10 @@ export const OUTCOME_UNKNOWN_CODES: ReadonlySet<number> = new Set([
 ]);
 
 export const ORDER_OUTCOME_UNKNOWN_HINT =
-  " ※注文が受理されている可能性があります。出し直す前に bitbank active-orders と bitbank trade-history で確認してください";
+  "※注文が受理されている可能性があります。出し直す前に bitbank active-orders と bitbank trade-history で確認してください";
+
+// 元のエラーが「token=」等で終わると、出力時の再サニタイズが案内を値とみなして消す。「;」で値を終端しておく
+const SEPARATOR = "; ";
 
 type Failure = Extract<Result<unknown>, { success: false }>;
 
@@ -32,9 +35,9 @@ export function isOutcomeUnknown(failure: Failure): boolean {
 function withOrderHint(failure: Failure): Failure {
   const base = sanitizeErrorMessage(
     failure.error,
-    MAX_ERROR_LENGTH - ORDER_OUTCOME_UNKNOWN_HINT.length,
+    MAX_ERROR_LENGTH - SEPARATOR.length - ORDER_OUTCOME_UNKNOWN_HINT.length,
   );
-  return { ...failure, error: `${base}${ORDER_OUTCOME_UNKNOWN_HINT}` };
+  return { ...failure, error: `${base}${SEPARATOR}${ORDER_OUTCOME_UNKNOWN_HINT}` };
 }
 
 /** 発注の応答を検証する。成功応答がスキーマに合わない場合（Invalid response）も、注文は通っている可能性がある。 */
