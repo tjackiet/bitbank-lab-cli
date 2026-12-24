@@ -12,6 +12,14 @@
 
 ## [Unreleased]
 
+### Security
+
+- `semver` を 7.7.4 から 7.8.6 に更新し、`npm audit` の moderate 1 件（ReDoS、GHSA-rfgr-cjwv-66j6）を解消した。
+  `@vitest/coverage-v8` 経由の開発用の依存で、配布物には含まれない
+- `engine.io-client` を 6.6.6 から 6.6.9 に更新し、0.8.0 で足した `package.json` の `overrides`（`ws`）を外した。
+  6.6.9 が `ws` を `^8.23.0` で要求するようになり、修正版（GHSA-37g9-w4hg-h9qr）を差し替えなしで受け取れる。
+  0.8.0 では届かなかった `npm i -g bitbank-lab-cli` の環境にも、入れ直せば修正版の `ws` が入る
+
 ### Fixed
 
 - 50003 / 50004 の説明を公式のエラーコード一覧に合わせた。50003 は「アカウントの利用制限」（bitbank サポートへ問い合わせ）、
